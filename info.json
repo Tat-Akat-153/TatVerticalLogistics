@@ -1,0 +1,86 @@
+{
+  "name": "TatVerticalLogistics",
+  "version": "1.0.0",
+  "factorio_version": "2.0",
+  "title": "Tat Vertical Logistics - Vertical Belt Routing & Adjustable Load Bank",
+  "author": "Tat-Akat-153",
+  "contact": "https://github.com/Tat-Akat-153/TatVerticalLogistics/issues",
+  "homepage": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
+  "description": "A Dyson Sphere Program BepInEx mod. After unlocking vertical belt construction / Super Magnetic Field Generator, long belt drags prefer a vertical rise or fall to the target height before running horizontally instead of a long ramp. Includes a pure electrical load bank with per-building, logarithmically adjustable demand from 0 W to a configurable 1 TW default, no production output, saved settings, copy/paste support and animated procedural Factorio-style industrial graphics.",
+  "description_zh_cn": "戴森球计划 BepInEx 模组：解锁传送带垂直建造后，长距离拖拽默认先垂直升降到目标高度，再水平布线，而不是拉成长斜坡；可随时切回原版路径。另含无任何产出的纯电力负载设备，每台独立调功，默认 0 W–1 TW，支持宽范围对数滑条、精确输入、存档和复制粘贴；图标、贴图与动画均由代码生成，采用 Factorio 风格工业设计。",
+  "description_en": "Vertical-first conveyor routing and a wide-range, per-entity adjustable pure electrical load for Dyson Sphere Program. No produced items, no recipe processing, saved power settings and original procedural animated art.",
+  "long_description": "# Tat Vertical Logistics\n\n## Vertical-first belts\nAfter Super Magnetic Field Generator (vanilla tech 1711) unlocks removal of the belt slope limit, eligible belt drags use a short radial rise/fall near the start and then continue horizontally at the target height. Vertical construction height research, collision, reach, item cost, port conflicts and terrain checks remain active. Ctrl+LeftAlt+V toggles vertical-first routing for future previews.\n\n## Adjustable pure load bank\nThe Vertical Load Bank consumes real power-grid energy and produces nothing. Open it by clicking the building. Use the logarithmic slider, preset buttons, or type an exact value with W/kW/MW/GW/TW units. Default range: 0 W to 1 TW; nonzero minimum is 60 W due to the game's integer 60 Hz energy simulation. Every entity has its own saved setting; default and maximum are configurable.\n\n## Requirements\nDyson Sphere Program 0.10.35 or newer recommended; BepInEx 5.4.x; LDBTool 3.x; CommonAPI 1.6.x; DSPModSave 1.2.x (recommended for persistent per-entity settings). Multiplayer/Nebula has not been verified. This mod does not include game assets.\n\n## Author\nTat-Akat-153.",
+  "license": "MIT",
+  "dependencies": [
+    "base >= 2.0.0",
+    "? space-age >= 2.0.0"
+  ],
+  "dsp": {
+    "loader": "BepInEx",
+    "bepinex_version": "5.4.21",
+    "game_version": ">=0.10.35.29659",
+    "package_type": "BepInEx plugin",
+    "guid": "io.github.tat-akat-153.tatverticallogistics",
+    "plugin_dll": "BepInEx/plugins/TatVerticalLogistics/TatVerticalLogistics.dll",
+    "dependencies": [
+      {
+        "guid": "me.xiaoye97.plugin.Dyson.LDBTool",
+        "name": "LDBTool",
+        "version": ">=3.0.0",
+        "required": true
+      },
+      {
+        "guid": "dsp.common-api.CommonAPI",
+        "name": "CommonAPI",
+        "version": ">=1.6.5",
+        "required": true
+      },
+      {
+        "guid": "crecheng.DSPModSave",
+        "name": "DSPModSave",
+        "version": ">=1.2.0",
+        "required": false,
+        "recommended": true
+      }
+    ],
+    "incompatibilities": [],
+    "tags": [
+      "belts",
+      "vertical-construction",
+      "power",
+      "load-bank",
+      "utility",
+      "qol",
+      "procedural-art",
+      "bilingual"
+    ]
+  },
+  "package": {
+    "archive_name": "TatVerticalLogistics-{version}.zip",
+    "includes": [
+      "BepInEx/plugins/TatVerticalLogistics/TatVerticalLogistics.dll",
+      "BepInEx/plugins/TatVerticalLogistics/info.json",
+      "BepInEx/plugins/TatVerticalLogistics/manifest.json",
+      "BepInEx/plugins/TatVerticalLogistics/README.md",
+      "BepInEx/plugins/TatVerticalLogistics/CHANGELOG.md",
+      "BepInEx/plugins/TatVerticalLogistics/icon.png"
+    ]
+  },
+  "source": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
+  "homepage_zh_cn": "https://github.com/Tat-Akat-153/TatVerticalLogistics/blob/main/README.zh-CN.md",
+  "bug_report_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics/issues",
+  "support_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics/discussions",
+  "tags": {
+    "category": "QoL",
+    "content": [
+      "Logistics",
+      "Power",
+      "Buildings"
+    ],
+    "language": [
+      "en",
+      "zh-CN"
+    ],
+    "multiplayer": "unverified"
+  }
+}

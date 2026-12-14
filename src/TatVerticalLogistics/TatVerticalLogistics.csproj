@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net472</TargetFrameworks>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>TatVerticalLogistics</AssemblyName>
+    <RootNamespace>TatVerticalLogistics</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Description>Vertical-first conveyor routing and a wide-range adjustable pure electrical load for Dyson Sphere Program.</Description>
+    <Authors>Tat-Akat-153</Authors>
+    <Company>Tat-Akat-153</Company>
+    <Copyright>Copyright © 2026 Tat-Akat-153. MIT License.</Copyright>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591;CS0436;NU1701</NoWarn>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <DSPGameDir Condition="'$(DSPGameDir)' == '' AND Exists('C:\Program Files (x86)\Steam\steamapps\common\Dyson Sphere Program\')">C:\Program Files (x86)\Steam\steamapps\common\Dyson Sphere Program\</DSPGameDir>
+    <DSPManagedDir Condition="'$(DSPGameDir)' != ''">$(DSPGameDir)DSPGAME_Data\Managed\</DSPManagedDir>
+    <DSPBepInExCoreDir Condition="'$(DSPGameDir)' != ''">$(DSPGameDir)BepInEx\core\</DSPBepInExCoreDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <TargetFrameworkRootPath Condition="Exists('/usr/lib/mono/4.7.2-api/')">/usr/lib/mono/</TargetFrameworkRootPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+    <PackageReference Include="HarmonyX" Version="2.10.2" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="DysonSphereProgram.Modding.CommonAPI" Version="1.6.5" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="DysonSphereProgram.Modding.LDBTool" Version="3.0.0" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="DysonSphereProgram.Modding.DSPModSave" Version="1.2.0" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The game package supplies the public game API. Local installs may override it. -->
+  <ItemGroup Condition="'$(DSPManagedDir)' == '' OR !Exists('$(DSPManagedDir)Assembly-CSharp.dll')">
+    <PackageReference Include="DysonSphereProgram.GameLibs" Version="0.10.35.29659-r.0" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DSPManagedDir)' != '' AND Exists('$(DSPManagedDir)Assembly-CSharp.dll')">
+    <Reference Include="Assembly-CSharp"><HintPath>$(DSPManagedDir)Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(DSPManagedDir)' != '' AND Exists('$(DSPManagedDir)UnityEngine.UI.dll')">
+    <Reference Include="UnityEngine.UI"><HintPath>$(DSPManagedDir)UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(DSPBepInExCoreDir)' != '' AND Exists('$(DSPBepInExCoreDir)0Harmony.dll')">
+    <Reference Include="0Harmony"><HintPath>$(DSPBepInExCoreDir)0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\info.json" Link="info.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\manifest.json" Link="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\CHANGELOG.md" Link="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CopyToPackage" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net472'">
+    <PropertyGroup>
+      <PackageStage>$(MSBuildThisFileDirectory)..\..\package\BepInEx\plugins\TatVerticalLogistics\</PackageStage>
+    </PropertyGroup>
+    <MakeDir Directories="$(PackageStage)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageStage)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\info.json;$(MSBuildProjectDirectory)\..\..\manifest.json;$(MSBuildProjectDirectory)\..\..\README.md;$(MSBuildProjectDirectory)\..\..\CHANGELOG.md;$(MSBuildProjectDirectory)\..\..\LICENSE" DestinationFolder="$(PackageStage)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

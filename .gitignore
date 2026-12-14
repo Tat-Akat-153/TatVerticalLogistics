@@ -1,0 +1,40 @@
+# .NET / Unity build outputs
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+*.pdb
+*.mdb
+*.user
+*.suo
+.vs/
+.idea/
+
+# Local game/reference assemblies and cloned research sources
+.reference/
+.libs/
+game/
+GameDir/
+*.dll
+!assets/**/*.dll
+
+# Generated release staging and archives
+package/BepInEx/
+package/*.zip
+package/*.sha256
+dist/
+artifacts/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs and local secrets
+*.log
+.env
+.env.*
+*.token
+credentials*
