@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Generate original PNG previews for TatVerticalLogistics using only stdlib.
-
-This mirrors the C# PixelArt geometry. The game generates its sprites at runtime;
-these PNGs are for the repository, Thunderstore and release documentation.
-"""
+"""Generate the original vertical-first belt icon using only the Python stdlib."""
 from __future__ import annotations
 
 import argparse
@@ -13,12 +9,12 @@ import zlib
 from pathlib import Path
 
 CLEAR = (0, 0, 0, 0)
-OUTLINE = (18, 23, 26, 255)
-DARK = (48, 57, 62, 255)
-STEEL = (91, 105, 111, 255)
-LIGHT = (157, 174, 178, 255)
-CYAN = (55, 218, 245, 255)
-WHITE = (202, 252, 255, 255)
+OUTLINE = (17, 24, 28, 255)
+DARK = (43, 54, 60, 255)
+STEEL = (83, 101, 109, 255)
+LIGHT = (151, 172, 178, 255)
+CYAN = (42, 205, 235, 255)
+WHITE = (218, 251, 255, 255)
 AMBER = (245, 178, 55, 255)
 
 
@@ -33,23 +29,14 @@ class Canvas:
             i = y * self.size + x
             if color[3] == 255 or self.p[i][3] == 0:
                 self.p[i] = color
-            else:
-                a = color[3] / 255
-                b = self.p[i]
-                self.p[i] = tuple(round(color[c] * a + b[c] * (1 - a)) for c in range(3)) + (max(a, b[3]),)
 
     def rect(self, x0, y0, x1, y1, c):
         for y in range(max(0, round(y0)), min(self.size - 1, round(y1)) + 1):
             for x in range(max(0, round(x0)), min(self.size - 1, round(x1)) + 1):
                 self.put(x, y, c)
 
-    def outline(self, x0, y0, x1, y1, w, c):
-        self.rect(x0, y0, x1, y0 + w - 1, c)
-        self.rect(x0, y1 - w + 1, x1, y1, c)
-        self.rect(x0, y0, x0 + w - 1, y1, c)
-        self.rect(x1 - w + 1, y0, x1, y1, c)
-
     def disc(self, cx, cy, r, c):
+        cx, cy, r = round(cx), round(cy), max(0, round(r))
         for y in range(-r, r + 1):
             for x in range(-r, r + 1):
                 if x * x + y * y <= r * r:
@@ -86,11 +73,13 @@ class Canvas:
                     self.put(x, y, c)
 
     def save(self, path: Path):
-        raw = b"".join(b"\x00" + b"".join(bytes(c) for c in self.p[y * self.size:(y + 1) * self.size])
-                       for y in range(self.size - 1, -1, -1))
+        raw = b"".join(
+            b"\x00" + b"".join(bytes(c) for c in self.p[y * self.size:(y + 1) * self.size])
+            for y in range(self.size)
+        )
 
         def chunk(kind, data):
-            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
 
         png = b"\x89PNG\r\n\x1a\n"
         png += chunk(b"IHDR", struct.pack(">IIBBBBB", self.size, self.size, 8, 6, 0, 0, 0))
@@ -100,39 +89,51 @@ class Canvas:
         path.write_bytes(png)
 
 
-def icon(size: int, recipe: bool = False) -> Canvas:
+def icon(size: int) -> Canvas:
     c = Canvas(size)
-    s = size / 128
+    s = size / 256
+    w = lambda v: max(1, round(v * s))
 
-    def pts(*p):
-        return [(x * s, y * s) for x, y in p]
+    # Rounded-looking dark badge and subtle isometric grid.
+    c.disc(128 * s, 128 * s, 116 * s, OUTLINE)
+    c.disc(128 * s, 128 * s, 108 * s, DARK)
+    for offset in (-36, 0, 36):
+        c.line((35 + offset) * s, 180 * s, (112 + offset) * s, 218 * s, w(1), STEEL)
+        c.line((210 - offset) * s, 174 * s, (135 - offset) * s, 214 * s, w(1), STEEL)
 
-    c.poly(pts((18, 92), (65, 111), (112, 88), (66, 70)), (0, 0, 0, 80))
-    c.poly(pts((26, 37), (66, 18), (103, 36), (63, 56)), LIGHT)
-    c.poly(pts((26, 37), (63, 56), (63, 105), (26, 85)), DARK)
-    c.poly(pts((63, 56), (103, 36), (103, 85), (63, 105)), STEEL)
-    c.line(63 * s, 56 * s, 63 * s, 105 * s, max(1, round(2 * s)), OUTLINE)
-    c.line(26 * s, 37 * s, 66 * s, 18 * s, max(1, round(3 * s)), OUTLINE)
-    c.line(66 * s, 18 * s, 103 * s, 36 * s, max(1, round(3 * s)), OUTLINE)
-    c.poly(pts((33, 48), (57, 60), (57, 94), (33, 82)), OUTLINE)
-    for i in range(6):
-        y = 55 + i * 5
-        c.line(37 * s, y * s, 53 * s, (y + 8) * s, max(1, round(2 * s)), LIGHT)
-    c.poly(pts((69, 60), (96, 46), (96, 80), (69, 95)), OUTLINE)
-    for i in range(5):
-        y = 63 + i * 6
-        c.line(73 * s, y * s, 92 * s, (y - 10) * s, max(1, round(2 * s)), CYAN if i % 2 == 0 else WHITE)
-    for i in range(4):
-        c.line((35 + i * 7) * s, (88 + i * 3) * s, (39 + i * 7) * s, (90 + i * 3) * s,
-               max(1, round(2 * s)), AMBER)
-    c.poly(pts((70, 29), (79, 25), (75, 36), (84, 32), (72, 48), (75, 37), (67, 40)), CYAN)
-    c.disc(94 * s, 29 * s, max(1, round(3 * s)), WHITE)
-    c.outline(23 * s, 34 * s, 105 * s, 107 * s, max(1, round(2 * s)), OUTLINE)
-    if recipe:
-        c.disc(105 * s, 105 * s, round(17 * s), OUTLINE)
-        c.disc(105 * s, 105 * s, round(14 * s), (38, 116, 133, 255))
-        c.line(98 * s, 105 * s, 112 * s, 105 * s, max(1, round(2 * s)), WHITE)
-        c.line(105 * s, 98 * s, 105 * s, 112 * s, max(1, round(2 * s)), WHITE)
+    # The old long ramp, deliberately faint behind the highlighted vertical-first route.
+    c.line(52 * s, 178 * s, 202 * s, 83 * s, w(8), STEEL)
+    c.line(52 * s, 178 * s, 202 * s, 83 * s, w(2), LIGHT)
+
+    # Vertical tower: steel spine and cyan belt treads.
+    c.poly([(62 * s, 187 * s), (94 * s, 202 * s), (94 * s, 75 * s), (62 * s, 60 * s)], STEEL)
+    c.poly([(94 * s, 202 * s), (119 * s, 189 * s), (119 * s, 62 * s), (94 * s, 75 * s)], DARK)
+    c.poly([(62 * s, 60 * s), (94 * s, 75 * s), (119 * s, 62 * s), (87 * s, 47 * s)], LIGHT)
+    c.line(64 * s, 185 * s, 64 * s, 63 * s, w(3), OUTLINE)
+    c.line(94 * s, 199 * s, 94 * s, 76 * s, w(3), OUTLINE)
+    for i in range(7):
+        y = 174 - i * 17
+        c.line(69 * s, y * s, 90 * s, (y + 10) * s, w(5), OUTLINE)
+        c.line(70 * s, (y - 1) * s, 89 * s, (y + 8) * s, w(2), CYAN if i % 2 == 0 else WHITE)
+
+    # Horizontal target-height run and its support.
+    c.poly([(92 * s, 75 * s), (190 * s, 75 * s), (211 * s, 63 * s), (113 * s, 63 * s)], LIGHT)
+    c.poly([(92 * s, 75 * s), (190 * s, 75 * s), (190 * s, 98 * s), (92 * s, 98 * s)], STEEL)
+    c.poly([(190 * s, 75 * s), (211 * s, 63 * s), (211 * s, 86 * s), (190 * s, 98 * s)], DARK)
+    c.line(96 * s, 86 * s, 187 * s, 86 * s, w(7), OUTLINE)
+    for x in (107, 128, 149, 170, 191):
+        c.line(x * s, 77 * s, (x + 10) * s, 96 * s, w(3), CYAN)
+    c.line(198 * s, 100 * s, 198 * s, 153 * s, w(6), STEEL)
+    c.line(183 * s, 155 * s, 213 * s, 155 * s, w(6), OUTLINE)
+
+    # Up arrow at the start and right arrow on the level tail communicate the order.
+    c.line(49 * s, 164 * s, 49 * s, 91 * s, w(7), AMBER)
+    c.line(49 * s, 91 * s, 35 * s, 107 * s, w(6), AMBER)
+    c.line(49 * s, 91 * s, 63 * s, 107 * s, w(6), AMBER)
+    c.line(133 * s, 43 * s, 184 * s, 43 * s, w(5), WHITE)
+    c.line(184 * s, 43 * s, 172 * s, 33 * s, w(5), WHITE)
+    c.line(184 * s, 43 * s, 172 * s, 53 * s, w(5), WHITE)
+
     return c
 
 
@@ -141,11 +142,9 @@ def main():
     parser.add_argument("--output", default="assets")
     args = parser.parse_args()
     out = Path(args.output)
-    icon(256).save(out / "load-bank.png")
-    icon(128, True).save(out / "load-bank-recipe.png")
     icon(256).save(out / "icon.png")
-    icon(512).save(out / "load-bank-512.png")
-    print(f"Generated original icons in {out.resolve()}")
+    icon(512).save(out / "icon-512.png")
+    print(f"Generated original belt icons in {out.resolve()}")
 
 
 if __name__ == "__main__":

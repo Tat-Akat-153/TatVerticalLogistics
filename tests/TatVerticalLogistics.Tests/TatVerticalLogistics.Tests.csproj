@@ -14,8 +14,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\src\TatVerticalLogistics\PowerMath.cs" Link="PowerMath.cs" />
-    <Compile Include="..\..\src\TatVerticalLogistics\PowerRegistry.cs" Link="PowerRegistry.cs" />
-    <Compile Include="..\..\src\TatVerticalLogistics\BeltRoutingMath.cs" Link="BeltRoutingMath.cs" />
+    <Compile Include="..\..\src\TatVerticalLogistics\BeltRoutingPolicy.cs" Link="BeltRoutingPolicy.cs" />
   </ItemGroup>
 </Project>

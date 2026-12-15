@@ -1,103 +1,129 @@
-# Tat Vertical Logistics 中文说明
+# Tat Vertical Logistics
 
-戴森球计划 BepInEx 5 模组：**传送带垂直优先布线 + 每台独立调功的纯电力负载**。
+[English](README.md) · **简体中文**
 
-作者：**Tat-Akat-153** · 版本：**1.0.0** · 许可：MIT
+戴森球计划 **BepInEx 5** 传送带垂直优先模组。
 
-## 功能
+作者：**Tat-Akat-153** · 当前版本：**2.0.0** · 许可：MIT
 
-### 传送带垂直优先
+## 这个模组做什么
 
-研究“超级磁场发生器”（原版科技 **1711**，解除传送带坡度限制）后，在存在高度差的地点长按拖拽传送带，模组会优先在起点附近完成垂直升降，再沿目标高度水平布线，而不是生成一条长斜坡。
+研究 **超级磁场发生器**（科技 **1711**，解锁“传送带坡度限制”）后，只要传送带起点和终点存在明显高度差，模组就默认使用游戏内置的垂直布线模式：
 
-- 水平部分仍使用原版网格与地形采样。
-- 起点、终点继续使用原版端口吸附和连接数据。
-- 垂直建造高度、建造距离、碰撞、材料、端口冲突等检查仍然有效。
-- 同高度、过短的建筑直连以及原版近垂直模式自动保持原路径。
-- 按 **Ctrl + 左Alt + V** 可开关后续预览的垂直优先；不会改变已经铺好的传送带。
-- 可在配置中关闭科技要求、允许沙盒提前使用、调整高度采样密度或恢复更严格的坡度检查。
+1. 在起点附近完成上升或下降；
+2. 到达目标高度后，再沿水平路径继续延伸；
+3. 而不是让整条长距离拖拽变成斜坡。
 
-### 垂直负载电网模拟器
+它不会自行拼接路径点，也不会关闭任何建造检查。最终能否建造，仍由原版的碰撞、端口连接、建造距离、材料、垂直建造高度等规则决定。
 
-这是一个独立的耗电建筑，**没有制造配方、没有物品输入/输出槽、没有任何产出**。它只消耗电网功率，不发电，也不隐藏生产任何东西。
+## 操作
 
-点击已放置的设备打开控制窗口：
+| 操作 | 效果 |
+|---|---|
+| 选择传送带并拖拽不同高度的端点 | 解锁后自动请求垂直优先 |
+| 建造拖拽中按 **Tab** | 本次拖拽由你手动切换垂直/斜坡模式，模组不再覆盖 |
+| **Ctrl + 左Alt + V** | 开关后续传送带预览的自动垂直优先 |
+| **R** 及其他原版路径快捷键 | 保持原版行为 |
 
-- 对数滑条：在很宽的数量级范围内调节；
-- 精确输入：支持 `W`、`kW`、`MW`、`GW`、`TW`；
-- 快捷按钮：`0`、`60 W`、`1 MW`、`1 GW`、上限；
-- 实时显示目标功率、实际需求和电网满足率；
-- 每台设备独立保存，并接入原版建筑参数复制路径；蓝图/预建造参数钩子已接入，但完整蓝图往返仍需实机验证。
+开始新的一段拖拽、取消、关闭建造工具或完成当前连续建造后，会重新采用配置的默认值。已经铺好的传送带不会被修改。
 
-默认范围为 **0 W–1 TW**，新设备默认 **1 MW**；默认值和上限均可在配置中修改。青色能量条、散热结构与钢板贴图全部由代码绘制，会根据供电状态运行。
+> 如果某个位置因端口方向、碰撞或高度限制无法垂直建造，游戏会照常显示原因。请调整落点或高度，或在本次拖拽中按 Tab 切回斜坡。模组不会强制生成无效建筑。
 
 ## 安装
 
-1. 安装 BepInEx 5.4.x。
-2. 安装 **LDBTool 3.x**、**CommonAPI 1.6.x** 和 **DSPModSave 1.2.x**。若依赖带有 `patchers` 目录，也必须一并安装。
-3. 将发布包解压到游戏目录，使主 DLL 位于：
+### 模组管理器
+
+使用支持戴森球计划的 Thunderstore / r2modman 类管理器安装 **TatVerticalLogistics**。唯一的模组依赖是 BepInEx 5。
+
+### 手动安装
+
+1. 安装 **BepInEx 5.4.x**（不是 BepInEx 6），启动一次游戏以生成目录。
+2. 解压发布包，把其中的 `BepInEx` 文件夹合并到游戏根目录。主 DLL 应位于：
 
    ```text
-   BepInEx/plugins/TatVerticalLogistics/TatVerticalLogistics.dll
+   Dyson Sphere Program/
+   └─ BepInEx/
+      └─ plugins/
+         └─ TatVerticalLogistics/
+            ├─ TatVerticalLogistics.dll
+            ├─ info.json
+            ├─ manifest.json
+            ├─ README.md
+            ├─ README.zh-CN.md
+            ├─ CHANGELOG.md
+            └─ icon.png
    ```
 
-4. 启动游戏，在 `BepInEx/LogOutput.log` 中确认 `Tat Vertical Logistics 1.0.0 initialized`。
+3. 启动游戏，在 `BepInEx/LogOutput.log` 中确认：
 
-不要把源码压缩包、测试 DLL 或 `.pdb` 放进插件目录。
+   ```text
+   Tat Vertical Logistics 2.0.0 loaded.
+   ```
 
-## 设备制造
-
-在复制器中制造“垂直负载电网模拟器”：
-
-- 铁板 ×10
-- 磁铁 ×6
-- 电动机 ×4
-- 制造时间：1 秒
-
-放入电力网络覆盖范围即可，不需要物流连接。高功率设置会真实增加电网负荷，供电不足时可能导致其他机器降速。
-
-## 功率精度
-
-游戏以 60 tick/s 运行，耗电数值使用 64 位整数 J/tick：
-
-```text
-功率 W = J/tick × 60
-J/tick = ceil(功率 W / 60)
-```
-
-因此最小非零档为 **60 W（1 J/tick）**；更小的正数会向上取整到 60 W。实际供电不足时，机器按原版电网满足率运行。
+无需安装 LDBTool、CommonAPI、DSPModSave。不要把源码 ZIP、测试 DLL、`.pdb` 或 NuGet 缓存放进插件目录。
 
 ## 配置
 
-首次启动后修改：
+首次启动后生成：
 
 ```text
 BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg
 ```
 
-常用项：
+| 配置项 | 默认值 | 说明 |
+|---|---:|---|
+| `[General] VerticalFirstByDefault` | `true` | 是否启用自动垂直优先 |
+| `[General] MinimumHeightDifference` | `0.35` | 触发高度差阈值，单位米；范围 0.05–20 |
+| `[Controls] ToggleVerticalFirst` | `Ctrl+LeftAlt+V` | 开关自动默认的快捷键 |
+| `[Diagnostics] VerboseLogging` | `false` | 输出详细诊断日志 |
 
-- `[Belts] VerticalFirstByDefault`：默认是否启用垂直优先；
-- `[Belts] RequireSuperMagneticFieldGenerator`：是否要求科技 1711；
-- `[Belts] AllowBeforeUnlock`：沙盒/无障碍提前使用，不绕过垂直建造等级；
-- `[Belts] VerticalSegmentLength`：高度采样间距，越小越平滑、路径点越多；
-- `[PowerLoad] DefaultPowerWatts`：新设备默认功率；
-- `[PowerLoad] MaximumPowerWatts`：滑条和输入上限；
-- `[Interface] UiScale`：窗口缩放；
-- `[Diagnostics] VerboseLogging`：详细诊断日志。
+## 兼容性
+
+- 游戏：建议 **0.10.35.29659** 或更新；最低按引入垂直模式的 **0.10.30.23272** 设计。
+- 加载器：**BepInEx 5.4.17+**。
+- 构建参考：游戏 `0.10.35.29659`、BepInEx `5.4.21`、HarmonyX `2.10.2`。
+- 无自定义物品、建筑、配方、存档字段、网络同步或后台网络请求。
+- 只在 `BuildTool_Path.DeterminePreviews` 生成传送带预览期间管理原生模式；蓝图粘贴、物流塔连接和其他直接调用采样器的逻辑不在干预范围内。
+- 与修改同一路径方法的模组共存时，本模组只修改 `forceVertical` 状态，不使用 IL 转译器。仍建议遇到问题时附带日志和模组列表反馈。
+- **Nebula 联机尚未实机验证。** 本模组不发送自定义网络包；最终建造仍走原版流程。
 
 ## 存档与卸载
 
-每台设备的功率以“星球 ID + 实体 ID”为键，通过 DSPModSave 的独立模组存档保存。拆除设备会删除对应记录，切换存档会清空待应用数据。
+- 不修改已有传送带，不写入自定义存档数据。
+- 删除插件文件夹即可卸载；旧存档可继续使用。
+- 从 1.x 升级到 2.x 时，1.x 的额外负载设备属于另一项实验内容，2.0 已将其移除。若你的存档使用过该设备，请先阅读 [2.0 更新说明](CHANGELOG.md) 并备份存档；仅使用传送带功能的存档不受影响。
 
-卸载模组会使自定义设备及其物品不可用，但不会修改已有传送带的几何数据。添加建筑类模组后，卸载前请备份存档。
+## 从源码构建
 
-## 验证边界
+需要 .NET SDK 8.0+。仓库不分发游戏专有程序集；默认从 BepInEx NuGet 源获取公开参考库，也可用 `DSPGameDir` 指定本机游戏。
 
-发布前已进行 API 编译、数学/存档/路径单元测试、元数据和压缩包校验。构建环境没有运行中的戴森球计划，因此**尚未完成实机放置、全部端口形状、蓝图粘贴和 Nebula 联机验证**。若当前游戏版本的方法签名不兼容，路径补丁会保留原版布线并写入警告，不会阻止游戏启动。
+```bash
+dotnet restore TatVerticalLogistics.sln
+dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release
+dotnet test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore
+python3 tools/package.py --version 2.0.0
+```
 
-## 源码与许可
+指定本机游戏：
 
-仓库：<https://github.com/Tat-Akat-153/TatVerticalLogistics>  
-作者：Tat-Akat-153  
-MIT 许可。项目不含游戏原版美术或游戏程序集。
+```bash
+dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj \
+  -c Release -f net472 \
+  -p:DSPGameDir="/path/to/Dyson Sphere Program/"
+```
+
+`DSPGameDir` 下应包含 `DSPGAME_Data/Managed/Assembly-CSharp.dll`。
+
+## 验证范围
+
+已进行：双目标框架编译、单元测试、Harmony 目标绑定检查、元数据/压缩包内容与 SHA-256 校验。
+
+当前构建环境没有运行中的戴森球计划，因此**尚未完成实机放置、所有端口形状、蓝图和 Nebula 的组合验证**。本模组复用原版垂直求解器与全部建造条件，但不同游戏版本和模组组合仍可能产生兼容问题。反馈时请附上 `BepInEx/LogOutput.log`、游戏版本和复现步骤。
+
+## 链接
+
+- 仓库：<https://github.com/Tat-Akat-153/TatVerticalLogistics>
+- 下载：<https://github.com/Tat-Akat-153/TatVerticalLogistics/releases>
+- 问题反馈：<https://github.com/Tat-Akat-153/TatVerticalLogistics/issues>
+
+MIT © 2026 Tat-Akat-153。戴森球计划是其各自权利人的商标；本项目为独立非官方模组，未包含游戏美术或游戏程序集。

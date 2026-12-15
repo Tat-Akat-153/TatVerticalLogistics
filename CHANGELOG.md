@@ -3,21 +3,44 @@
 All notable changes to Tat Vertical Logistics are documented here.
 本项目遵循语义化版本。
 
+## [2.0.0] - 2026-12-15
+
+### Changed / 变更
+
+- **Rebuilt belt routing on the game's native `forceVertical` solver.** Instead of replacing sampled path points, the mod now requests the built-in vertical-first profile: complete the height transition near the start, then continue at target height.
+- Removed the unrelated experimental adjustable load-bank building and its item, recipe, UI, power simulation, DSPModSave integration and code-generated machine textures. The mod is now a single-purpose belt-routing quality-of-life plugin.
+- Removed the unnecessary LDBTool, CommonAPI and DSPModSave dependencies. Only BepInEx 5 is required.
+- Replaced the old sampling transpiler and slope-check transpiler with minimal prefix/postfix patches. No path geometry is fabricated and no native collision, port, reach, material or height validation is bypassed.
+
+### Added / 新增
+
+- Automatic vertical-first default for eligible height-changing belt drags after the slope-limit unlock, while leaving flat and same-height calls untouched.
+- Tab manual takeover for the current drag; a new drag or continuous-build segment restores the configured default.
+- `MinimumHeightDifference` configuration, native tech/saved-unlock detection, feature-disable state restoration, and a no-IL-transpiler compatibility design.
+- Complete bilingual `info.json` metadata, corrected Thunderstore dependencies, dedicated belt icon, expanded installation/compatibility/uninstall documentation, stronger package validation and release checksums.
+
+### Upgrade notes / 升级注意
+
+- Version 1.x's load-bank content is removed in 2.0. Back up any save containing that experimental building before upgrading. Saves that only use belts do not gain or require custom data.
+- Existing conveyor geometry is never rewritten by this mod.
+
+### Verification / 验证
+
+- `net472` and `netstandard2.1` release builds complete without warnings.
+- Five routing-policy unit tests pass.
+- Harmony patch-target binding and package metadata/contents are checked in CI.
+- No live game, blueprint or Nebula multiplayer session was available in the build environment; those scenarios remain user-verification items.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added / 新增
 
-- Vertical-first belt planning for eligible height-changing drags after Super Magnetic Field Generator (tech 1711) unlocks the belt slope limit.
-- Native grid/terrain sampling for the horizontal portion, radial height transition near the start, and original port/collision/reach/material/height validation.
-- `Ctrl+LeftAlt+V` toggle for subsequent belt previews; configuration options for technology requirement, sampling density and slope-check compatibility.
-- Vertical Load Bank custom building with a real `PowerConsumerComponent` and no assembler, lab, storage, miner, logistics, generation or accumulator behavior.
-- Per-entity target power from 0 W to a default 1 TW configurable maximum. Logarithmic slider, exact numeric input and W/kW/MW/GW/TW parsing.
-- Persistent versioned per-planet/per-entity settings through DSPModSave, pending settings during factory load, stale-entry cleanup and idempotent power synchronization.
-- Code-generated item/recipe icons, steel panel and emissive energy textures, plus power-responsive animation. No game art is redistributed.
-- English and Chinese localization, complete `info.json`, Thunderstore `manifest.json`, build script, automated math/save tests and SHA-256 release checksums.
+- Initial vertical-first belt experiment based on replacing native sampled path points and relaxing slope checks for generated segments.
+- Experimental per-entity adjustable electrical load bank with saved power settings, custom visuals and DSPModSave persistence.
+- Bilingual documentation, metadata, build workflow and initial release packages.
 
-### Notes / 注意
+### Known limitations / 已知限制
 
-- The game energy simulation uses integer joules per tick at 60 Hz. The smallest nonzero demand is 60 W (1 J/tick); lower positive inputs round up.
-- Vertical construction height research still applies. `AllowBeforeUnlock` is a sandbox/accessibility option and does not bypass that separate height limit.
-- Nebula multiplayer and blueprint copying have not been live-game verified in this release.
+- The custom path replacement depended on unverified internal assumptions and had not completed live-game validation.
+- The load-bank blueprint round trip and Nebula synchronization were not verified.
+- This release is superseded by 2.0.0 for belt-only use.

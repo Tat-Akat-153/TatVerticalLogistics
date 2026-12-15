@@ -1,11 +1,9 @@
 {
   "name": "TatVerticalLogistics",
-  "version_number": "1.0.0",
+  "version_number": "2.0.0",
   "website_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
-  "description": "Vertical-first conveyor routing after the slope-limit tech, plus a pure adjustable 0 W–1 TW electrical load bank with saved per-entity power, code-drawn icons and animated industrial textures.",
+  "description": "Vertical-first conveyor routing after the slope-limit tech: rise/fall near the start, then run horizontally at target height. Tab keeps manual ramp control for the current drag. No extra content dependencies.",
   "dependencies": [
-    "xiaoye97-LDBTool-3.0.0",
-    "CommonAPI-CommonAPI-1.6.5",
-    "CommonAPI-DSPModSave-1.2.0"
+    "xiaoye97-BepInEx-5.4.17"
   ]
 }

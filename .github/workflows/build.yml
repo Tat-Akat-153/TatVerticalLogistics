@@ -10,40 +10,61 @@ on:
 permissions:
   contents: write
 
+env:
+  VERSION: 2.0.0
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Build and test
+
+      - name: Restore and build
         run: |
-          dotnet restore
-          dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release
-          dotnet test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore
-      - name: Generate art and package
+          dotnet restore TatVerticalLogistics.sln
+          dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release --no-restore
+
+      - name: Test routing policy
+        run: dotnet test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore
+
+      - name: Validate Harmony patch bindings without Unity runtime
+        run: |
+          GAME_DLL=$(find "$HOME/.nuget/packages/dysonsphereprogram.gamelibs" -path '*/lib/netstandard2.0/Assembly-CSharp.dll' | sort -V | tail -n 1)
+          dotnet run --project tools/PatchCheck/PatchCheck.csproj -c Release -- \
+            src/TatVerticalLogistics/bin/Release/netstandard2.1/TatVerticalLogistics.dll \
+            "$GAME_DLL"
+
+      - name: Generate icon and package
         run: |
           python3 tools/export_art.py --output assets
-          python3 tools/package.py --version 1.0.0
+          python3 tools/package.py --version "$VERSION"
           sha256sum dist/*
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: TatVerticalLogistics
+          name: TatVerticalLogistics-${{ env.VERSION }}
           path: |
             dist/*.zip
             dist/*.sha256
+
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: Tat Vertical Logistics ${{ env.VERSION }}
+          body_path: .github/release-body.md
           files: |
             dist/*.zip
             dist/*.sha256
-          generate_release_notes: true
           draft: false
           prerelease: false
+          make_latest: true

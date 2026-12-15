@@ -1,98 +1,45 @@
 using System;
-using System.IO;
 using BepInEx;
-using BepInEx.Configuration;
-using BepInEx.Logging;
-using CommonAPI;
-using CommonAPI.Systems;
-using CommonAPI.Systems.ModLocalization;
-using crecheng.DSPModSave;
 using HarmonyLib;
-using TatVerticalLogistics.Machine;
-using TatVerticalLogistics.Patches;
-using TatVerticalLogistics.UI;
-using UnityEngine;
-using xiaoye97;
 
 namespace TatVerticalLogistics
 {
     [BepInPlugin(Guid, Name, Version)]
-    [BepInDependency("dsp.common-api.CommonAPI", BepInDependency.DependencyFlags.HardDependency)]
-    [BepInDependency("me.xiaoye97.plugin.Dyson.LDBTool", BepInDependency.DependencyFlags.HardDependency)]
-    [BepInDependency("crecheng.DSPModSave", BepInDependency.DependencyFlags.SoftDependency)]
-    [CommonAPISubmoduleDependency(nameof(ProtoRegistry), nameof(LocalizationModule))]
-    public sealed class Plugin : BaseUnityPlugin, IModCanSave
+    internal sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "io.github.tat-akat-153.tatverticallogistics";
         public const string Name = "Tat Vertical Logistics";
-        public const string Version = "1.0.0";
+        public const string Version = "2.0.0";
 
-        internal static Plugin Instance;
-        internal new static ModConfig Config;
-        internal static PowerRegistry Power;
-        internal static LoadBankWindow UI;
-        internal static Harmony Harmony;
-        internal static bool ContentReady;
-
-        private float slowTickTimer;
-        private bool postLoadApplied;
+        internal static new ModConfig Config;
+        private static bool compatibilityWarned;
+        private Harmony harmony;
 
         private void Awake()
         {
-            Instance = this;
             Log.Init(Logger);
             Config = new ModConfig();
             Config.Bind(base.Config);
             Log.Verbose = Config.VerboseLogging.Value;
-            Power = new PowerRegistry();
-            Power.Configure(Config.NormalizeDefault(), Config.MaxPowerWatts.Value);
-            Config.MaxPowerWatts.SettingChanged += (_, __) =>
-            {
-                Power.Configure(Config.NormalizeDefault(), Config.MaxPowerWatts.Value);
-                if (GameMain.data?.factories != null)
-                    foreach (var factory in GameMain.data.factories)
-                        if (factory != null) LoadBankController.ApplyAll(factory);
-            };
-            Config.DefaultPowerWatts.SettingChanged += (_, __) => Power.Configure(Config.NormalizeDefault(), Config.MaxPowerWatts.Value);
+            Config.VerboseLogging.SettingChanged += OnVerboseLoggingChanged;
+            Config.VerticalFirst.SettingChanged += OnVerticalFirstChanged;
 
+            harmony = new Harmony(Guid);
             try
             {
-                LoadBankAppearance.Generate();
-                LDBTool.PreAddDataAction += OnPreAddData;
-                LDBTool.PostAddDataAction += OnPostAddData;
-                ProtoRegistry.onLoadingFinished += OnProtoRegistryFinished;
-                Harmony = new Harmony(Guid);
-                Harmony.PatchAll(typeof(Plugin).Assembly);
-                Logger.LogInfo(Name + " " + Version + " initialized. Vertical-first=" + Config.VerticalFirst.Value);
+                harmony.PatchAll(typeof(Plugin).Assembly);
+                Logger.LogInfo(Name + " " + Version +
+                               " loaded. Vertical-first=" + Config.VerticalFirst.Value +
+                               ", tech=" + BeltRoutingPolicy.SlopeLimitTechId);
             }
             catch (Exception ex)
             {
-                Logger.LogError("Initialization continued in safe mode; some patches may be disabled: " + ex);
+                // Keep the game and the rest of BepInEx alive even after a game update changes
+                // one patched method. Failed patches are simply absent; no path replacement is
+                // installed unless its native entry point matched.
+                Logger.LogError("Some vertical-first belt patches could not be applied. " +
+                                "Vanilla belt construction remains available. " + ex);
             }
-        }
-
-        private void OnPreAddData()
-        {
-            try
-            {
-                using (ProtoRegistry.StartModLoad(Guid))
-                {
-                    ContentRegistry.Register();
-                }
-            }
-            catch (Exception ex) { Logger.LogError("Content pre-load failed: " + ex); }
-        }
-
-        private void OnPostAddData()
-        {
-            try { ContentRegistry.FinishLoading(); }
-            catch (Exception ex) { Logger.LogError("Content post-load failed: " + ex); }
-        }
-
-        private void OnProtoRegistryFinished()
-        {
-            try { ContentRegistry.FinishLoading(); }
-            catch (Exception ex) { Logger.LogWarning("ProtoRegistry finalize: " + ex.Message); }
         }
 
         private void Update()
@@ -102,96 +49,50 @@ namespace TatVerticalLogistics
                 if (Config.ToggleKey.Value.IsDown())
                 {
                     Config.VerticalFirst.Value = !Config.VerticalFirst.Value;
-                    Logger.LogInfo("Vertical-first routing " + (Config.VerticalFirst.Value ? "enabled" : "disabled") + ".");
-                    ShowToast(Config.VerticalFirst.Value ? "垂直优先：开启 / Vertical-first: ON" : "垂直优先：关闭 / Vertical-first: OFF");
+                    string text = Config.VerticalFirst.Value
+                        ? "垂直优先：开启 / Vertical-first belts: ON"
+                        : "垂直优先：关闭 / Vertical-first belts: OFF";
+                    Logger.LogInfo(text);
+                    try { UIRealtimeTip.Popup(text, true, 0); }
+                    catch { /* The log entry is the fallback notification. */ }
                 }
-
-                slowTickTimer += Time.unscaledDeltaTime;
-                if (slowTickTimer >= 0.5f)
-                {
-                    slowTickTimer = 0;
-                    if (ContentReady && GameMain.data != null && GameMain.data.factories != null)
-                    {
-                        foreach (var factory in GameMain.data.factories)
-                        {
-                            if (factory == null) continue;
-                            LoadBankController.ApplyAll(factory);
-                            LoadBankAppearance.Animate(factory);
-                        }
-                        if (!postLoadApplied)
-                        {
-                            postLoadApplied = true;
-                            Logger.LogInfo("Load bank settings synchronized after world load; saved entries=" + Power.Count);
-                        }
-                    }
-                }
-                UI?.UnityUpdate();
             }
             catch (Exception ex)
             {
-                Log.Debug("Update guard: " + ex.Message);
+                Log.Debug("Hotkey update: " + ex.Message);
             }
         }
 
-        public static void ShowToast(string text)
+        private static void OnVerboseLoggingChanged(object sender, EventArgs e)
         {
-            try
-            {
-                if (GameMain.mainPlayer != null && GameMain.mainPlayer.controller != null &&
-                    GameMain.mainPlayer.controller.actionBuild != null &&
-                    GameMain.mainPlayer.controller.actionBuild.model != null)
-                {
-                    GameMain.mainPlayer.controller.actionBuild.model.cursorText = text;
-                }
-            }
-            catch { /* Toast is optional. */ }
+            Log.Verbose = Config.VerboseLogging.Value;
         }
 
-        public void Export(BinaryWriter w)
+        private static void OnVerticalFirstChanged(object sender, EventArgs e)
         {
-            try { Power.Export(w); }
-            catch (Exception ex) { Logger.LogError("Failed to export load-bank settings: " + ex); }
-        }
-
-        public void Import(BinaryReader r)
-        {
-            try
-            {
-                Power.Import(r);
-                postLoadApplied = false;
-                Logger.LogInfo("Imported " + Power.Count + " load-bank power settings.");
-            }
-            catch (EndOfStreamException)
-            {
-                Power.ImportLegacyOrEmpty();
-                Logger.LogWarning("No previous load-bank save data; using defaults.");
-            }
-            catch (Exception ex)
-            {
-                Power.ImportLegacyOrEmpty();
-                Logger.LogError("Failed to import load-bank settings; defaults will be used: " + ex);
-            }
-        }
-
-        public void IntoOtherSave()
-        {
-            Power.Clear();
-            LoadBankController.ResetFactoryCache();
-            postLoadApplied = false;
-            UI?.Close();
+            BeltRouteSession.FeatureToggled(Config.VerticalFirst.Value);
+            Log.Info("Vertical-first routing default " + (Config.VerticalFirst.Value ? "enabled." : "disabled."));
         }
 
         private void OnDestroy()
         {
             try
             {
-                LDBTool.PreAddDataAction -= OnPreAddData;
-                LDBTool.PostAddDataAction -= OnPostAddData;
-                ProtoRegistry.onLoadingFinished -= OnProtoRegistryFinished;
-                Harmony?.UnpatchSelf();
-                UI?.DestroyWindow();
+                Config.VerboseLogging.SettingChanged -= OnVerboseLoggingChanged;
+                Config.VerticalFirst.SettingChanged -= OnVerticalFirstChanged;
+                harmony?.UnpatchSelf();
             }
             catch { /* Unity teardown. */ }
+        }
+
+        internal static void ReportCompatibility(string operation, Exception ex)
+        {
+            Log.Debug("Compatibility guard while trying to " + operation + ": " + ex);
+            if (compatibilityWarned) return;
+            compatibilityWarned = true;
+            Log.Warning("This game version may have changed the belt build API. " +
+                        "Vanilla routing was retained for the affected operation (" + operation +
+                        "). Please update the mod or attach BepInEx/LogOutput.log to an issue.");
         }
     }
 }
