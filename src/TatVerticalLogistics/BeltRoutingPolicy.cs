@@ -10,45 +10,19 @@ namespace TatVerticalLogistics
         HorizontalThenVertical = 2
     }
 
-    /// <summary>Automatic default for a new belt drag.</summary>
-    public enum DefaultBeltRouteMode
-    {
-        AutoLong = 0,
-        VerticalThenHorizontal = 1,
-        HorizontalThenVertical = 2,
-        Ramp = 3,
-        Disabled = 4
-    }
-
     /// <summary>
     /// Pure decisions for belt routing. This file is linked directly into the unit-test project.
     /// </summary>
     public static class BeltRoutingPolicy
     {
         public const int SlopeLimitTechId = 1711;
-        public const float DefaultHeightThreshold = 0.35f;
-        public const float DefaultLongDistanceThreshold = 24f;
-        public const float MinimumLongDistanceThreshold = 4f;
-        public const float MaximumLongDistanceThreshold = 256f;
+        public const BeltRouteMode InitialRememberedMode = BeltRouteMode.Ramp;
 
         public static bool IsUnlocked(bool savedVerticalFlag, bool techUnlocked)
         {
             // The saved flag covers old saves and sandbox unlocks; the tech query remains useful
             // if another mod unlocks or resets the technology without replaying its effects.
             return savedVerticalFlag || techUnlocked;
-        }
-
-        public static bool ShouldEngage(bool featureEnabled, bool isBelt, bool unlocked,
-            float heightDifference, float heightThreshold, bool manualOverride)
-        {
-            if (!featureEnabled || !isBelt || !unlocked || manualOverride) return false;
-            float threshold = Math.Max(0.01f, heightThreshold);
-            return Math.Abs(heightDifference) >= threshold;
-        }
-
-        public static bool HasMeaningfulHeightDifference(float heightDifference, float heightThreshold)
-        {
-            return Math.Abs(heightDifference) >= Math.Max(0.01f, heightThreshold);
         }
 
         public static bool IsNewDrag(int commandStage, int previousStage, bool hasPrevious,
@@ -60,9 +34,16 @@ namespace TatVerticalLogistics
             return commandStage == 1 && startChanged;
         }
 
+        public static BeltRouteMode Normalize(BeltRouteMode mode)
+        {
+            return Enum.IsDefined(typeof(BeltRouteMode), mode)
+                ? mode
+                : InitialRememberedMode;
+        }
+
         public static BeltRouteMode NextMode(BeltRouteMode mode)
         {
-            switch (mode)
+            switch (Normalize(mode))
             {
                 case BeltRouteMode.Ramp:
                     return BeltRouteMode.VerticalThenHorizontal;
@@ -73,55 +54,14 @@ namespace TatVerticalLogistics
             }
         }
 
-        public static BeltRouteMode ResolveDefault(DefaultBeltRouteMode defaultMode,
-            float horizontalDistance, float longDistanceThreshold)
-        {
-            switch (defaultMode)
-            {
-                case DefaultBeltRouteMode.VerticalThenHorizontal:
-                    return BeltRouteMode.VerticalThenHorizontal;
-                case DefaultBeltRouteMode.HorizontalThenVertical:
-                    return BeltRouteMode.HorizontalThenVertical;
-                case DefaultBeltRouteMode.Ramp:
-                case DefaultBeltRouteMode.Disabled:
-                    return BeltRouteMode.Ramp;
-                case DefaultBeltRouteMode.AutoLong:
-                default:
-                    float threshold = Math.Max(MinimumLongDistanceThreshold,
-                        Math.Min(MaximumLongDistanceThreshold, longDistanceThreshold));
-                    return horizontalDistance >= threshold
-                        ? BeltRouteMode.HorizontalThenVertical
-                        : BeltRouteMode.VerticalThenHorizontal;
-            }
-        }
-
-        public static bool IsAutomaticEnabled(DefaultBeltRouteMode defaultMode)
-        {
-            return defaultMode != DefaultBeltRouteMode.Disabled;
-        }
-
-        public static BeltRouteMode UpdateAutoLong(ref bool horizontalLastEngaged,
-            float routeLength, float longDistanceThreshold)
-        {
-            float threshold = Math.Max(MinimumLongDistanceThreshold,
-                Math.Min(MaximumLongDistanceThreshold, longDistanceThreshold));
-            if (horizontalLastEngaged || routeLength >= threshold)
-            {
-                horizontalLastEngaged = true;
-                return BeltRouteMode.HorizontalThenVertical;
-            }
-            return BeltRouteMode.VerticalThenHorizontal;
-        }
-
         public static bool UsesNativeVerticalSolver(BeltRouteMode mode)
         {
-            return mode == BeltRouteMode.VerticalThenHorizontal ||
-                   mode == BeltRouteMode.HorizontalThenVertical;
+            return Normalize(mode) != BeltRouteMode.Ramp;
         }
 
         public static string ModeId(BeltRouteMode mode)
         {
-            switch (mode)
+            switch (Normalize(mode))
             {
                 case BeltRouteMode.VerticalThenHorizontal:
                     return "vertical-first";
@@ -130,6 +70,37 @@ namespace TatVerticalLogistics
                 default:
                     return "ramp";
             }
+        }
+    }
+
+    /// <summary>
+    /// Single authoritative in-memory route selection. BepInEx config persists the remembered
+    /// value, while an active drag keeps its own mode until the next segment or Tab press.
+    /// </summary>
+    public sealed class RouteModeMemory
+    {
+        public BeltRouteMode Remembered { get; private set; }
+
+        public RouteModeMemory(BeltRouteMode initial)
+        {
+            Remembered = BeltRoutingPolicy.Normalize(initial);
+        }
+
+        public BeltRouteMode StartDrag()
+        {
+            return Remembered;
+        }
+
+        public BeltRouteMode Cycle(BeltRouteMode current)
+        {
+            var next = BeltRoutingPolicy.NextMode(current);
+            Remembered = next;
+            return next;
+        }
+
+        public void Remember(BeltRouteMode mode)
+        {
+            Remembered = BeltRoutingPolicy.Normalize(mode);
         }
     }
 }

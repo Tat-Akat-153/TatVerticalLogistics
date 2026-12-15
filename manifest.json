@@ -1,8 +1,8 @@
 {
   "name": "TatVerticalLogistics",
-  "version_number": "3.0.0",
+  "version_number": "3.1.0",
   "website_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
-  "description": "Three belt route modes after the slope unlock: ramp, vertical then horizontal, and horizontal then vertical. AutoLong makes long belts run horizontally before rising/falling at the end. Tab cycles modes during a drag. No extra content dependencies.",
+  "description": "Ramp by default. Press Tab during a belt drag to cycle ramp, vertical-then-horizontal and horizontal-then-vertical. The selected mode is saved and automatically reused by the next drag and future game sessions. No automatic length-based switching.",
   "dependencies": [
     "xiaoye97-BepInEx-5.4.17"
   ]

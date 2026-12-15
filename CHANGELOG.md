@@ -3,6 +3,20 @@
 All notable changes to Tat Vertical Logistics are documented here.
 本项目遵循语义化版本。
 
+## [3.1.0] - 2026-12-16
+
+### Changed / 变更
+
+- **Ramp is the initial and fallback mode / 初始与回退模式改为斜坡。** Belt length, endpoint height and AutoLong no longer change the route automatically.
+- **Tab selection is remembered / 记住 Tab 选择。** Every cycle updates `[General] RememberedMode` immediately. The next drag, the next continuous-build segment, a reopened tool and future game sessions all reuse that mode.
+- Removed `AutoLong`, fixed `DefaultMode`, `LongBeltDistance`, `MinimumHeightDifference`, `ToggleAutomaticRouting`, `ToggleVerticalFirst` and `CycleRouteMode`. Tab is now the fixed three-state cycle; Ctrl+LeftAlt+V no longer toggles automatic routing.
+- Old automatic-mode configuration keys are inert. The new behavior intentionally starts from Ramp after upgrading to 3.1, then persists subsequent Tab selections.
+
+### Verification / 验证
+
+- Both target frameworks compile with zero warnings; 13 policy/memory/geometry/config-persistence tests pass, including real BepInEx config reloads for all three modes.
+- Offline Harmony binding checks still cover preview, segment completion, sampler, Tab input and tool lifecycle. Live in-game verification remains unavailable in the build environment.
+
 ## [3.0.0] - 2026-12-16
 
 ### Added / 新增

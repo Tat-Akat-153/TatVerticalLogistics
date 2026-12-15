@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 DOTNET="${DOTNET:-dotnet}"
-VERSION="${VERSION:-3.0.0}"
+VERSION="${VERSION:-3.1.0}"
 "$DOTNET" restore TatVerticalLogistics.sln
 "$DOTNET" build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release --no-restore
 "$DOTNET" test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore

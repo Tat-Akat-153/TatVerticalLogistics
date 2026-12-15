@@ -7,7 +7,7 @@ class Program
     static void Main(string[] args)
     {
         Check(args.Length >= 2, "usage: PatchCheck <plugin.dll> <Assembly-CSharp.dll> [version]");
-        string expectedVersion = args.Length >= 3 ? args[2] : "3.0.0";
+        string expectedVersion = args.Length >= 3 ? args[2] : "3.1.0";
         var asm = AssemblyDefinition.ReadAssembly(args[0]);
         var game = AssemblyDefinition.ReadAssembly(args[1]);
         var plugin = asm.MainModule.Types.Single(t => t.FullName == "TatVerticalLogistics.Plugin");

@@ -12,9 +12,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="BepInEx.BaseLib" Version="5.4.20" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\src\TatVerticalLogistics\BeltRoutingPolicy.cs" Link="BeltRoutingPolicy.cs" />
     <Compile Include="..\..\src\TatVerticalLogistics\RouteGeometry.cs" Link="RouteGeometry.cs" />
+    <Compile Include="..\..\src\TatVerticalLogistics\ModConfig.cs" Link="ModConfig.cs" />
   </ItemGroup>
 </Project>

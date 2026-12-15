@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "name": "TatVerticalLogistics",
-  "display_name": "Tat Vertical Logistics - Horizontal Last Belts",
-  "version": "3.0.0",
+  "display_name": "Tat Vertical Logistics - Remembered Belt Modes",
+  "version": "3.1.0",
   "title": "Tat Vertical Logistics",
-  "subtitle": "Three belt routing modes: ramp, vertical-first and horizontal-last",
+  "subtitle": "Ramp by default; Tab cycles and remembers vertical-first or horizontal-last belts",
   "author": "Tat-Akat-153",
   "authors": [
     {
@@ -15,11 +15,11 @@
   ],
   "license": "MIT",
   "copyright": "Copyright © 2026 Tat-Akat-153",
-  "description": "A focused BepInEx 5 quality-of-life mod for Dyson Sphere Program. After the Super Magnetic Field Generator technology unlocks unrestricted belt slopes, height-changing belt drags can use three routing shapes: ordinary slope, vertical then horizontal, and horizontal then vertical. The default AutoLong policy uses native vertical-first routing for short drags and switches long drags to horizontal-last routing: run horizontally at the starting height first, then rise or fall near the destination instead of creating a long ramp. Press Tab during a belt drag to cycle Ramp, Vertical then horizontal, and Horizontal then vertical. A new drag restores the configured default; Ctrl+LeftAlt+V toggles automatic routing. Native collision, port, reach, material-cost, slope and vertical-construction-height checks remain active. Existing belts and save data are not rewritten.",
-  "description_zh_cn": "专注于戴森球计划传送带布线的 BepInEx 5 模组。研究“超级磁场发生器”并解锁传送带坡度限制后，可使用三种路径形态：原版斜坡、先升降后水平、先水平后升降。默认 AutoLong 智能策略会让短拖拽沿用原生的先升降后水平，达到设定长度的长拖拽自动改为先水平后升降：先在起点高度水平走线，到接近终点处再上升或下降，避免拉出长斜坡。建造传送带拖拽过程中按 Tab，可在“斜坡 → 先升降后水平 → 先水平后升降 → 斜坡”之间循环。开始新一段拖拽后恢复配置默认值；Ctrl+左Alt+V 可开关自动布线。碰撞、端口、连接、建造距离、材料消耗、坡度和垂直建造高度等原版检查全部保留，不修改已有传送带或存档。",
-  "description_en": "After the slope-limit unlock, choose ordinary ramp, vertical then horizontal, or horizontal then vertical belt routing. AutoLong uses vertical-first for short drags and horizontal-last for long drags. Tab cycles all three modes during a drag; native collision, port, material and height validation stay active.",
-  "long_description": "# Tat Vertical Logistics\n\n## Three route modes\n\nAfter the Super Magnetic Field Generator unlock (technology 1711), eligible belt drags can use:\n\n1. **Ramp** — the game's ordinary sloped path.\n2. **Vertical then horizontal** — rise or fall near the start, then continue at target height. This is the native `forceVertical` profile.\n3. **Horizontal then vertical** — run horizontally at the starting height, then complete the rise or fall near the destination. This is the new horizontal-last profile.\n\nThe default **AutoLong** policy measures the current route and selects vertical-first for shorter drags and horizontal-last once the configured `LongBeltDistance` is reached. Short routes are re-evaluated as the drag grows; once the threshold is reached, horizontal-last remains engaged for that drag. You can also pin any of the three modes as the default, or disable automatic takeover entirely.\n\n## Controls\n\n- **Tab** during an active belt drag: cycle Ramp → Vertical then horizontal → Horizontal then vertical → Ramp. The selected mode is manual for the rest of that drag.\n- **Ctrl+LeftAlt+V**: toggle automatic routing between the configured default and Disabled for future drags. It does not override the current manual selection.\n- **R** and other path controls retain their normal behavior.\n- `CycleRouteMode` in the config can bind the three-state cycle to another key. With a non-Tab binding, vanilla Tab remains available for its native manual vertical/ramp takeover.\n\nA new drag, cancellation, completed continuous-build segment or closing the path tool restores the configured default. Existing belts are never modified.\n\n## Native validation and fallback\n\nVertical-first uses the game's native vertical solver directly. Horizontal-last requests the same native solver in the reversed direction and restores the resulting point order for the normal forward preview and construction pipeline. It does not fabricate arbitrary path points, relax slope checks, bypass collision, or subtract material costs. If reverse sampling returns an invalid/unsupported result or throws on a changed game API, the mod falls back to the ordinary forward native call for that operation.\n\nIf a particular port shape, collision, terrain or height limit prevents construction, the game still displays its normal reason. Adjust the route or choose another mode; invalid buildings are not forced through.\n\n## Configuration\n\nConfig file: `BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg`.\n\n- `[General] DefaultMode`: `AutoLong` (default), `VerticalThenHorizontal`, `HorizontalThenVertical`, `Ramp`, or `Disabled`.\n- `[General] LongBeltDistance`: AutoLong threshold in metres, default `24`, range `4`–`256`.\n- `[General] MinimumHeightDifference`: automatic height threshold in metres, default `0.35`, range `0.05`–`20`.\n- `[Controls] ToggleAutomaticRouting`: default `Ctrl+LeftAlt+V`.\n- `[Controls] CycleRouteMode`: default `Tab`.\n- `[Diagnostics] VerboseLogging`: default `false`.\n\nThe v2.x `VerticalFirstByDefault` value is migrated once: `false` becomes `Disabled`; `true` becomes `AutoLong`. A customized `ToggleVerticalFirst` shortcut is carried over to `ToggleAutomaticRouting`. Both old keys are then removed from the active config.\n\n## Compatibility and safety\n\nClient-side build-tool quality-of-life mod with no custom items, recipes, buildings, save data, assets, network protocol or telemetry. It changes belt routing state only while `BuildTool_Path` is active and does not alter existing belts. Uninstalling restores vanilla behavior.\n\nRequires Dyson Sphere Program 0.10.30.23272 or newer and BepInEx 5.4.x. Built against the 0.10.35.29659 reference assemblies. No LDBTool, CommonAPI, DSPModSave or other content framework is required. Nebula multiplayer and every mod combination have not been live-game verified; final construction still uses the vanilla build path.\n\n## Verification note\n\nThe release is compiled for `net472` and `netstandard2.1`, with unit tests and offline Harmony signature/binding checks. A running copy of Dyson Sphere Program was not available in the build environment, so live placement across all port shapes, terrain, continuous-build chains, blueprints and Nebula remains user-verification work. Attach `BepInEx/LogOutput.log`, game version, mod list and reproduction steps when reporting a routing issue.\n\nSource, changelog, issues and releases: https://github.com/Tat-Akat-153/TatVerticalLogistics\n\nAuthor: Tat-Akat-153. MIT License.\n",
-  "long_description_zh_cn": "# Tat Vertical Logistics 中文说明\n\n## 三种路径模式\n\n解锁“超级磁场发生器”（科技 1711）后，有高度差的传送带拖拽可使用：\n\n1. **斜坡（Ramp）**：游戏原版斜坡。\n2. **先升降，后水平（VerticalThenHorizontal）**：在起点附近完成上升或下降，再沿目标高度水平前进，即游戏原生的垂直优先模式。\n3. **先水平，后升降（HorizontalThenVertical）**：先沿起点高度水平前进，到接近终点处再完成上升或下降。这是本版本新增的水平先行、末端升降模式。\n\n默认 **AutoLong** 会根据当前路径长度选择：短拖拽使用先升降后水平；达到 `LongBeltDistance` 后使用先水平后升降。短拖拽在拉长过程中会重新评估；一旦达到阈值，本次拖拽即保持先水平后升降，不会反复跳回。也可以把任意一种模式固定为默认，或完全关闭自动接管。\n\n## 操作\n\n- 传送带拖拽中按 **Tab**：按“斜坡 → 先升降后水平 → 先水平后升降 → 斜坡”循环。手动选择在本次拖拽剩余部分保持有效。\n- **Ctrl+左Alt+V**：在配置的自动模式与“关闭”之间切换，只影响后续拖拽，不覆盖本次手动选择。\n- **R** 及其他路径快捷键保持原版行为。\n- 可在配置中把 `CycleRouteMode` 改为其他三态循环键。若不使用 Tab，原版 Tab 的垂直/斜坡手动切换仍然保留，并会被识别为本次拖拽的手动选择。\n\n开始新拖拽、取消、完成当前连续建造段或关闭路径工具后，会恢复配置默认值。已经铺好的传送带不会被修改。\n\n## 原版校验与回退\n\n“先升降后水平”直接使用原版垂直求解器。“先水平后升降”会以反向端点调用同一个原版求解器，再把节点顺序恢复为从起点到终点，交给原版预览、材料和建造流程。它不会凭空拼接任意路径点，也不会放宽坡度、跳过碰撞或免除材料消耗。如果反向采样返回无效结果，或游戏更新导致调用异常，该次操作会回退到普通正向原版调用。\n\n如果某个端口方向、碰撞、地形或高度限制导致无法建造，游戏仍会显示原有原因。请调整路线或切换模式，模组不会强制生成无效建筑。\n\n## 配置\n\n配置文件：`BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg`。\n\n- `[General] DefaultMode`：默认 `AutoLong`；可选 `VerticalThenHorizontal`、`HorizontalThenVertical`、`Ramp`、`Disabled`。\n- `[General] LongBeltDistance`：AutoLong 的长度阈值，单位米，默认 `24`，范围 `4`–`256`。\n- `[General] MinimumHeightDifference`：自动接管的最小端点高度差，默认 `0.35` 米，范围 `0.05`–`20`。\n- `[Controls] ToggleAutomaticRouting`：默认 `Ctrl+LeftAlt+V`。\n- `[Controls] CycleRouteMode`：默认 `Tab`。\n- `[Diagnostics] VerboseLogging`：详细诊断日志，默认 `false`。\n\n旧版 v2.x 的 `VerticalFirstByDefault` 会迁移一次：`false` 变为 `Disabled`，`true` 变为 `AutoLong`；旧的 `ToggleVerticalFirst` 自定义快捷键会迁移到 `ToggleAutomaticRouting`，随后从活动配置中移除两个旧键。\n\n## 兼容、存档与卸载\n\n这是客户端建造工具便利模组，不添加物品、配方、建筑、自定义存档数据、网络协议或遥测。仅在 `BuildTool_Path` 传送带预览期间改变布线状态，不修改已有传送带。删除插件即可卸载并恢复原版行为。\n\n需要戴森球计划 `0.10.30.23272` 或更新版本、BepInEx `5.4.x`；以 `0.10.35.29659` 参考程序集编译。无需 LDBTool、CommonAPI、DSPModSave。Nebula 联机及全部模组组合尚未实机验证；最终建造仍走原版流程。\n\n## 验证说明\n\n发布版完成 `net472`、`netstandard2.1` 编译，以及策略单元测试和离线 Harmony 签名/绑定检查。构建环境没有运行中的游戏，因此各种端口、地形、连续建造链、蓝图和 Nebula 场景仍需实机验证。反馈时请附上 `BepInEx/LogOutput.log`、游戏版本、模组列表和复现步骤。\n\n源码、更新日志、问题反馈和下载：https://github.com/Tat-Akat-153/TatVerticalLogistics\n\n作者：Tat-Akat-153。MIT 许可。\n",
+  "description": "A focused BepInEx 5 conveyor-routing mod for Dyson Sphere Program. After the Super Magnetic Field Generator unlocks belt slope construction, the first routing mode is ordinary Ramp. Press Tab during a belt drag to cycle Ramp, Vertical then horizontal, and Horizontal then vertical. The selected mode is immediately saved and automatically used by the next drag, including continuous-build segments and after restarting the game. There is deliberately no automatic length- or height-based mode switching. Horizontal-last uses reversed native vertical sampling and restores forward point order. Native collision, ports, reach, material cost, slope and height validation remain active. Existing belts and save data are never rewritten.",
+  "description_zh_cn": "专注于戴森球计划传送带布线的 BepInEx 5 模组。解锁传送带坡度限制后，初始模式为原版斜坡，不会根据长度或高度自动切换。建造传送带时按 Tab，可在“斜坡 → 先升降后水平 → 先水平后升降 → 斜坡”之间循环。切换后的模式会立即保存，下一次拖拽、连续建造的新一段以及重启游戏后的新拖拽都会自动沿用。若想换回斜坡，再按 Tab 循环到斜坡即可。先水平后升降模式通过反向调用原版垂直采样器并恢复正向节点顺序实现；碰撞、端口、距离、材料、坡度和高度等原版校验仍然保留，不修改已有传送带或存档。",
+  "description_en": "Starts as vanilla Ramp and only changes when the player presses Tab. Cycle Ramp, Vertical then horizontal and Horizontal then vertical; the selection is saved and reused by the next drag and future game sessions. No automatic length- or height-based switching. Native construction validation stays active.",
+  "long_description": "# Tat Vertical Logistics 3.1\n\n## Behavior\n\nThe initial and fallback mode is **Ramp**. The mod does not choose vertical routing automatically from belt length, endpoint height or any other geometry. The route changes only when the player presses Tab during an active belt drag.\n\nTab cycles:\n\n1. **Ramp** — ordinary sloped belt path.\n2. **Vertical then horizontal** — the native vertical-first profile near the start, followed by a level run at target height.\n3. **Horizontal then vertical** — a level run at starting height followed by the height transition near the destination.\n\nEvery Tab selection is written immediately to `[General] RememberedMode`. The current drag uses it for the rest of that segment, and the next new drag starts with the same mode. This also applies after completing a continuous-build segment, closing and reopening the path tool, and restarting the game. Cycle back to Ramp to make all subsequent drags ordinary slopes again.\n\nDirectly editing `RememberedMode` in the config file also changes the mode used by the next drag; it does not replace the mode of a drag already in progress.\n\n## Controls\n\n- **Tab** during an active belt drag: cycle Ramp → Vertical then horizontal → Horizontal then vertical → Ramp and save the selection.\n- **R** and all other path-building controls keep their vanilla behavior.\n- The former Ctrl+LeftAlt+V automatic-routing toggle and configurable cycle key have been removed.\n\n## Native validation and fallback\n\nVertical then horizontal uses the game's native `forceVertical` solver. Horizontal then vertical calls that native sampler with reversed endpoints, then restores begin-to-end point order for the ordinary preview, material and construction pipeline. The mod does not fabricate arbitrary full paths, disable collision, bypass port rules, relax slope limits or waive material costs. Invalid or unsupported reverse sampling falls back to the ordinary forward native call for that operation.\n\nIf a port, terrain, collision or height rule rejects a route, the game still displays its normal warning. Change the route or Tab to another mode; invalid buildings are not forced through.\n\n## Configuration\n\nFile: `BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg`.\n\n- `[General] RememberedMode`: `Ramp` by default; also accepts `VerticalThenHorizontal` and `HorizontalThenVertical`. Tab updates this value automatically.\n- `[Diagnostics] VerboseLogging`: `false` by default.\n\nThe old v2/v3.0 keys `DefaultMode`, `LongBeltDistance`, `MinimumHeightDifference`, `ToggleAutomaticRouting`, `ToggleVerticalFirst`, `CycleRouteMode` and `VerticalFirstByDefault` are not read and no longer affect routing. Existing old values may remain in the TOML file as orphaned entries; BepInEx preserves them but they are inert. Upgrading to 3.1 intentionally starts from Ramp rather than inheriting AutoLong or a previous automatic default.\n\n## Compatibility and safety\n\nClient-side build-tool quality-of-life mod with no custom items, recipes, buildings, save fields, network packets, telemetry or automatic updates. It changes belt routing only while `BuildTool_Path` is active and does not rewrite existing belts. Removing the plugin restores vanilla behavior.\n\nRequires Dyson Sphere Program 0.10.30.23272 or newer and BepInEx 5.4.x. Built against game reference assemblies 0.10.35.29659. No LDBTool, CommonAPI, DSPModSave or other content framework is required. Nebula multiplayer and every mod combination have not been live-game verified; final construction still uses the vanilla build path.\n\n## Verification\n\nBoth target frameworks compile, 13 policy/memory/geometry/config-persistence tests pass, and offline Harmony signature/binding checks cover the preview, segment completion, sampler, Tab getter and tool lifecycle. No running game was available in the build environment, so live placement across all ports, terrain, continuous builds, blueprints and Nebula remains user-verification work. Attach `BepInEx/LogOutput.log`, game version, mod list and reproduction steps when reporting an issue.\n\nSource: https://github.com/Tat-Akat-153/TatVerticalLogistics\n\nAuthor: Tat-Akat-153. MIT License.\n",
+  "long_description_zh_cn": "# Tat Vertical Logistics 3.1 中文说明\n\n## 核心行为\n\n初始和异常回退模式都是 **斜坡**。模组不会根据传送带长度、端点高度或其他几何条件自动选择垂直路线，只有玩家在拖拽过程中按 Tab 才会切换。\n\n按 Tab 循环：\n\n1. **斜坡（Ramp）**：游戏原版斜坡。\n2. **先升降，后水平（VerticalThenHorizontal）**：使用原版垂直优先求解，在起点附近完成高度变化，再沿目标高度水平前进。\n3. **先水平，后升降（HorizontalThenVertical）**：先沿起点高度水平前进，到接近终点处再完成高度变化。\n\n每次切换都会立即写入 `[General] RememberedMode`。当前拖拽继续使用该模式，下一次新拖拽也会直接沿用；连续建造完成一段、关闭并重新打开路径工具、重启游戏后仍然有效。若想恢复普通斜坡，继续按 Tab 直到回到“斜坡（已记住）”即可。\n\n也可以直接修改配置中的 `RememberedMode`，新值从下一段拖拽开始生效，不会中途替换正在预览的路线。\n\n## 操作\n\n- 传送带拖拽中按 **Tab**：循环“斜坡 → 先升降后水平 → 先水平后升降 → 斜坡”，显示提示并保存选择。\n- **R** 及其他原版建造快捷键保持原行为。\n- 旧版 Ctrl+左Alt+V 自动开关和自定义循环键已移除。\n\n## 原版校验与回退\n\n“先升降后水平”直接使用原版 `forceVertical` 求解器。“先水平后升降”以反向端点调用同一原版采样器，再把节点恢复为从起点到终点的顺序，交给原版预览、材料和建造流程。模组不会凭空拼接整条路径，也不会关闭碰撞、端口、距离、坡度、高度或材料检查。反向采样无效或遇到游戏 API 变化时，该次操作回退到普通正向原版调用。\n\n如果端口、地形、碰撞或高度规则不允许建造，游戏仍会显示原有原因。请调整路线或按 Tab 换一种模式，模组不会强制生成无效建筑。\n\n## 配置\n\n文件：`BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg`。\n\n- `[General] RememberedMode`：默认 `Ramp`，可选 `VerticalThenHorizontal`、`HorizontalThenVertical`。按 Tab 时会自动更新。\n- `[Diagnostics] VerboseLogging`：默认 `false`，输出详细诊断日志。\n\n旧版 v2/v3.0 的 `DefaultMode`、`LongBeltDistance`、`MinimumHeightDifference`、`ToggleAutomaticRouting`、`ToggleVerticalFirst`、`CycleRouteMode`、`VerticalFirstByDefault` 均不再读取，也不会影响路线。旧值可能作为孤立配置保留在 TOML 文件中，但不会生效。升级到 3.1 后会按本版本要求从斜坡开始，而不是继承 AutoLong 或旧的自动默认。\n\n## 兼容、存档与卸载\n\n这是客户端建造工具便利模组，不添加物品、配方、建筑、存档字段、网络包、遥测或自动更新。仅在 `BuildTool_Path` 传送带预览期间改变布线状态，不修改已有传送带。删除插件即可恢复原版行为。\n\n需要戴森球计划 0.10.30.23272 或更新版本、BepInEx 5.4.x；以 0.10.35.29659 参考程序集编译。无需 LDBTool、CommonAPI、DSPModSave。Nebula 联机及全部模组组合尚未实机验证，最终建造仍走原版流程。\n\n## 验证\n\n双目标框架编译、13 项策略/记忆/几何/配置持久化测试、离线 Harmony 签名与绑定检查均通过。构建环境没有运行中的游戏，因此各种端口、复杂地形、连续建造、蓝图和 Nebula 场景仍需实机验证。反馈时请附上 `BepInEx/LogOutput.log`、游戏版本、模组列表和复现步骤。\n\n源码：https://github.com/Tat-Akat-153/TatVerticalLogistics\n\n作者：Tat-Akat-153。MIT 许可。\n",
   "homepage": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
   "source": "https://github.com/Tat-Akat-153/TatVerticalLogistics",
   "repository": {
@@ -32,36 +32,29 @@
   "readme_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics/blob/main/README.md",
   "readme_zh_cn_url": "https://github.com/Tat-Akat-153/TatVerticalLogistics/blob/main/README.zh-CN.md",
   "icon": "icon.png",
-  "categories": [
-    "QoL",
-    "Belts",
-    "Logistics",
-    "Building"
-  ],
+  "categories": ["QoL", "Belts", "Logistics", "Building"],
   "tags": [
     "dyson-sphere-program",
     "bepinex-plugin",
     "conveyor-belts",
     "vertical-belt",
     "horizontal-last",
-    "horizontal-first",
     "vertical-first",
     "belt-routing",
+    "remembered-mode",
     "three-mode-cycle",
     "construction",
     "quality-of-life",
-    "logistics",
     "bilingual",
-    "no-custom-content",
-    "single-player"
+    "no-custom-content"
   ],
   "tags_zh_cn": [
     "戴森球计划",
     "传送带",
     "垂直传送带",
     "先水平后升降",
-    "水平优先",
-    "垂直优先",
+    "先升降后水平",
+    "模式记忆",
     "三模式切换",
     "布线",
     "建造",
@@ -89,9 +82,7 @@
     "also_compiles_for": "netstandard2.1"
   },
   "dependencies": {
-    "thunderstore": [
-      "xiaoye97-BepInEx-5.4.17"
-    ],
+    "thunderstore": ["xiaoye97-BepInEx-5.4.17"],
     "bepinex": [],
     "required_mods": [],
     "optional_mods": [],
@@ -118,14 +109,10 @@
   },
   "controls": [
     {
-      "action": "Three-mode cycle for the current belt drag: Ramp, Vertical then horizontal, and Horizontal then vertical",
+      "action": "Cycle Ramp, Vertical then horizontal and Horizontal then vertical; remember and persist the selected mode for the next drag",
       "default_key": "Tab",
-      "config_key": "Controls.CycleRouteMode"
-    },
-    {
-      "action": "Toggle automatic routing for subsequent drags",
-      "default_key": "Ctrl+LeftAlt+V",
-      "config_key": "Controls.ToggleAutomaticRouting"
+      "updates_config_key": "General.RememberedMode",
+      "key_binding_fixed": true
     }
   ],
   "route_modes": [
@@ -133,71 +120,47 @@
       "id": "Ramp",
       "order": 0,
       "name_zh_cn": "斜坡",
-      "name_en": "Ramp"
+      "name_en": "Ramp",
+      "initial_default": true
     },
     {
       "id": "VerticalThenHorizontal",
       "order": 1,
       "name_zh_cn": "先升降，后水平",
-      "name_en": "Vertical then horizontal"
+      "name_en": "Vertical then horizontal",
+      "initial_default": false
     },
     {
       "id": "HorizontalThenVertical",
       "order": 2,
       "name_zh_cn": "先水平，后升降",
-      "name_en": "Horizontal then vertical"
+      "name_en": "Horizontal then vertical",
+      "initial_default": false
     }
   ],
+  "behavior": {
+    "initial_mode": "Ramp",
+    "changes_only_on_tab": true,
+    "automatic_length_based_switching": false,
+    "automatic_height_based_switching": false,
+    "remember_tab_selection": true,
+    "apply_to_next_drag": true,
+    "persist_across_game_restart": true,
+    "continuous_build_uses_remembered_mode": true,
+    "new_drag_reloads_remembered_mode": true,
+    "active_drag_keeps_mode_until_tab_or_completion": true
+  },
   "config": {
     "file": "BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg",
     "keys": [
       {
         "section": "General",
-        "key": "DefaultMode",
+        "key": "RememberedMode",
         "type": "enum",
-        "default": "AutoLong",
-        "allowed": [
-          "AutoLong",
-          "VerticalThenHorizontal",
-          "HorizontalThenVertical",
-          "Ramp",
-          "Disabled"
-        ]
-      },
-      {
-        "section": "General",
-        "key": "LongBeltDistance",
-        "type": "float",
-        "default": 24.0,
-        "range": [
-          4.0,
-          256.0
-        ],
-        "unit": "metres",
-        "used_by": "AutoLong"
-      },
-      {
-        "section": "General",
-        "key": "MinimumHeightDifference",
-        "type": "float",
-        "default": 0.35,
-        "range": [
-          0.05,
-          20.0
-        ],
-        "unit": "metres"
-      },
-      {
-        "section": "Controls",
-        "key": "ToggleAutomaticRouting",
-        "type": "KeyboardShortcut",
-        "default": "Ctrl+LeftAlt+V"
-      },
-      {
-        "section": "Controls",
-        "key": "CycleRouteMode",
-        "type": "KeyboardShortcut",
-        "default": "Tab"
+        "default": "Ramp",
+        "allowed": ["Ramp", "VerticalThenHorizontal", "HorizontalThenVertical"],
+        "updated_by_tab": true,
+        "applies_to": "next drag"
       },
       {
         "section": "Diagnostics",
@@ -206,27 +169,16 @@
         "default": false
       }
     ],
-    "migrations": [
-      {
-        "old_section": "General",
-        "old_key": "VerticalFirstByDefault",
-        "old_type": "boolean",
-        "new_section": "General",
-        "new_key": "DefaultMode",
-        "mapping": {
-          "false": "Disabled",
-          "true": "AutoLong"
-        },
-        "remove_old_key_after_migration": true
-      },
-      {
-        "old_section": "Controls",
-        "old_key": "ToggleVerticalFirst",
-        "new_section": "Controls",
-        "new_key": "ToggleAutomaticRouting",
-        "handling": "Preserve a customized KeyboardShortcut as the initial value of ToggleAutomaticRouting, then remove the old key."
-      }
-    ]
+    "ignored_legacy_keys": [
+      "General.DefaultMode",
+      "General.LongBeltDistance",
+      "General.MinimumHeightDifference",
+      "General.VerticalFirstByDefault",
+      "Controls.ToggleAutomaticRouting",
+      "Controls.ToggleVerticalFirst",
+      "Controls.CycleRouteMode"
+    ],
+    "migration_note": "Legacy automatic-mode settings are not read. Version 3.1 starts at Ramp; subsequent Tab selections are persisted in RememberedMode."
   },
   "package": {
     "archive_name": "TatVerticalLogistics-{version}.zip",
@@ -247,27 +199,20 @@
       "LICENSE",
       "icon.png"
     ],
-    "excludes": [
-      "source code",
-      "test assemblies",
-      "PDB symbols",
-      "NuGet packages",
-      "game assemblies",
-      "build caches"
-    ]
+    "excludes": ["source code", "test assemblies", "PDB symbols", "NuGet packages", "game assemblies", "build caches"]
   },
   "verification": {
     "compiled": true,
-    "unit_tests": 16,
+    "unit_tests": 13,
     "metadata_and_archive_validation": true,
-    "harmony_binding_validation": "See release notes and CI for the result of the offline patch-binding check.",
+    "harmony_binding_validation": "See release notes and CI for the offline patch-binding result.",
     "live_game_tested": false,
     "multiplayer_tested": false,
-    "note": "The build environment does not contain a running copy of Dyson Sphere Program. The implementation reuses native sampling and retains vanilla validation, but horizontal-last geometry across every port shape, terrain, continuous-build chain and mod combination remains subject to in-game verification."
+    "note": "No running copy of Dyson Sphere Program was available. Native sampling and validation are retained, but every port shape, terrain and continuous-build scenario remains subject to in-game verification."
   },
   "release": {
     "channel": "stable",
     "created_at": "2026-12-16",
-    "previous_major_version": "2.x used native vertical-first only. 3.0 adds horizontal-last routing, a three-state Tab cycle and AutoLong defaults. Version 1.x included an unrelated experimental load bank; 2.0 removed it."
+    "change": "3.1 starts at Ramp, removes AutoLong and automatic hotkeys, and persists the Tab-selected mode for subsequent drags and game sessions."
   }
 }

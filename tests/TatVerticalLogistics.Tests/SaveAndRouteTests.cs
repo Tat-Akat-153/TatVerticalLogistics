@@ -6,29 +6,12 @@ namespace TatVerticalLogistics.Tests
     public class BeltRoutingPolicyTests
     {
         [Fact]
-        public void SlopeUnlockAcceptsSavedFlagOrTechnology()
+        public void SlopeUnlockTechIdRemainsStable()
         {
+            Assert.Equal(1711, BeltRoutingPolicy.SlopeLimitTechId);
             Assert.True(BeltRoutingPolicy.IsUnlocked(true, false));
             Assert.True(BeltRoutingPolicy.IsUnlocked(false, true));
             Assert.False(BeltRoutingPolicy.IsUnlocked(false, false));
-            Assert.Equal(1711, BeltRoutingPolicy.SlopeLimitTechId);
-        }
-
-        [Theory]
-        [InlineData(4f)]
-        [InlineData(-4f)]
-        public void EligibilityRequiresHeightDifference(float rise)
-        {
-            Assert.True(BeltRoutingPolicy.HasMeaningfulHeightDifference(rise, 0.35f));
-            Assert.False(BeltRoutingPolicy.HasMeaningfulHeightDifference(0.1f, 0.35f));
-            Assert.False(BeltRoutingPolicy.HasMeaningfulHeightDifference(0f, 0.35f));
-        }
-
-        [Fact]
-        public void ThresholdCannotBeZeroOrNegative()
-        {
-            Assert.True(BeltRoutingPolicy.HasMeaningfulHeightDifference(0.011f, 0f));
-            Assert.False(BeltRoutingPolicy.HasMeaningfulHeightDifference(0f, -5f));
         }
 
         [Fact]
@@ -53,61 +36,52 @@ namespace TatVerticalLogistics.Tests
         }
 
         [Fact]
-        public void AutoLongUsesHorizontalLastOnlyForLongRoutes()
+        public void InvalidRememberedValueFallsBackToRamp()
         {
-            Assert.Equal(BeltRouteMode.VerticalThenHorizontal,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.AutoLong, 23.9f, 24f));
-            Assert.Equal(BeltRouteMode.HorizontalThenVertical,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.AutoLong, 24f, 24f));
-            Assert.Equal(BeltRouteMode.HorizontalThenVertical,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.AutoLong, 120f, 24f));
+            Assert.Equal(BeltRouteMode.Ramp, BeltRoutingPolicy.Normalize((BeltRouteMode)99));
+            Assert.Equal(BeltRouteMode.Ramp, BeltRoutingPolicy.Normalize(BeltRouteMode.Ramp));
         }
 
         [Fact]
-        public void FixedDefaultsAndDisabledRemainIndependentOfLength()
+        public void MemoryStartsAtRamp()
         {
-            Assert.Equal(BeltRouteMode.HorizontalThenVertical,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.HorizontalThenVertical, 1f, 24f));
-            Assert.Equal(BeltRouteMode.VerticalThenHorizontal,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.VerticalThenHorizontal, 500f, 24f));
-            Assert.Equal(BeltRouteMode.Ramp,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.Ramp, 500f, 24f));
-            Assert.False(BeltRoutingPolicy.IsAutomaticEnabled(DefaultBeltRouteMode.Disabled));
-            Assert.True(BeltRoutingPolicy.IsAutomaticEnabled(DefaultBeltRouteMode.AutoLong));
+            var memory = new RouteModeMemory(BeltRoutingPolicy.InitialRememberedMode);
+            Assert.Equal(BeltRouteMode.Ramp, memory.Remembered);
+            Assert.Equal(BeltRouteMode.Ramp, memory.StartDrag());
         }
 
         [Theory]
-        [InlineData(1f, 24f)]
-        [InlineData(1000f, 24f)]
-        [InlineData(100f, 4f)]
-        public void AutoThresholdIsClampedToSupportedRange(float length, float configured)
+        [InlineData(BeltRouteMode.VerticalThenHorizontal)]
+        [InlineData(BeltRouteMode.HorizontalThenVertical)]
+        [InlineData(BeltRouteMode.Ramp)]
+        public void TabSelectionIsUsedByTheNextDrag(BeltRouteMode selected)
         {
-            var mode = BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.AutoLong, length, configured);
-            Assert.True(Enum.IsDefined(typeof(BeltRouteMode), mode));
+            var memory = new RouteModeMemory(BeltRouteMode.Ramp);
+            memory.Remember(selected);
+
+            Assert.Equal(selected, memory.StartDrag());
+            Assert.Equal(selected, memory.StartDrag());
         }
 
         [Fact]
-        public void AutoLongCanGrowFromShortToLongAndThenStaysHorizontalLast()
+        public void EveryCycledModeIsRememberedAcrossDragsAndToolResets()
         {
-            bool engaged = false;
-            Assert.Equal(BeltRouteMode.VerticalThenHorizontal,
-                BeltRoutingPolicy.UpdateAutoLong(ref engaged, 8f, 24f));
-            Assert.False(engaged);
+            var memory = new RouteModeMemory(BeltRouteMode.Ramp);
 
-            Assert.Equal(BeltRouteMode.HorizontalThenVertical,
-                BeltRoutingPolicy.UpdateAutoLong(ref engaged, 30f, 24f));
-            Assert.True(engaged);
+            var vertical = memory.Cycle(memory.StartDrag());
+            Assert.Equal(BeltRouteMode.VerticalThenHorizontal, vertical);
+            Assert.Equal(vertical, memory.Remembered);
+            Assert.Equal(vertical, memory.StartDrag());
 
-            Assert.Equal(BeltRouteMode.HorizontalThenVertical,
-                BeltRoutingPolicy.UpdateAutoLong(ref engaged, 5f, 24f));
-        }
+            var horizontalLast = memory.Cycle(memory.StartDrag());
+            Assert.Equal(BeltRouteMode.HorizontalThenVertical, horizontalLast);
+            Assert.Equal(horizontalLast, memory.Remembered);
+            Assert.Equal(horizontalLast, memory.StartDrag());
 
-        [Fact]
-        public void DisabledResolvesToNativeRampWithoutAutomaticEngagement()
-        {
-            Assert.Equal(BeltRouteMode.Ramp,
-                BeltRoutingPolicy.ResolveDefault(DefaultBeltRouteMode.Disabled, 500f, 24f));
-            Assert.False(BeltRoutingPolicy.IsAutomaticEnabled(DefaultBeltRouteMode.Disabled));
+            var ramp = memory.Cycle(memory.StartDrag());
+            Assert.Equal(BeltRouteMode.Ramp, ramp);
+            Assert.Equal(ramp, memory.Remembered);
+            Assert.Equal(ramp, memory.StartDrag());
         }
 
         [Fact]

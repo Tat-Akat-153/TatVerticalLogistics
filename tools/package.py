@@ -51,30 +51,36 @@ def validate_metadata(version: str) -> tuple[dict, dict]:
     assert not info["dependencies"]["required_mods"]
     assert manifest["dependencies"] == ["xiaoye97-BepInEx-5.4.17"]
     assert "factorio_version" not in info and "base >=" not in manifest["dependencies"]
-    assert len(info["controls"]) >= 2
+    assert len(info["controls"]) == 1
     assert {x["key"] for x in info["config"]["keys"]} == {
-        "DefaultMode", "LongBeltDistance", "MinimumHeightDifference",
-        "ToggleAutomaticRouting", "CycleRouteMode", "VerboseLogging",
+        "RememberedMode", "VerboseLogging",
     }
-    default_mode = next(x for x in info["config"]["keys"] if x["key"] == "DefaultMode")
-    assert default_mode["default"] == "AutoLong"
-    assert set(default_mode["allowed"]) == {
-        "AutoLong", "VerticalThenHorizontal", "HorizontalThenVertical", "Ramp", "Disabled",
+    remembered = next(x for x in info["config"]["keys"] if x["key"] == "RememberedMode")
+    assert remembered["default"] == "Ramp"
+    assert remembered["updated_by_tab"] is True
+    assert set(remembered["allowed"]) == {
+        "VerticalThenHorizontal", "HorizontalThenVertical", "Ramp",
     }
-    long_distance = next(x for x in info["config"]["keys"] if x["key"] == "LongBeltDistance")
-    assert long_distance["default"] == 24.0 and long_distance["range"] == [4.0, 256.0]
     assert [x["id"] for x in info["route_modes"]] == [
         "Ramp", "VerticalThenHorizontal", "HorizontalThenVertical",
     ]
-    assert any(x.get("default_key") == "Tab" and "three" in x["action"].lower()
-               for x in info["controls"])
-    migration = info["config"]["migrations"][0]
-    assert migration["old_key"] == "VerticalFirstByDefault"
-    assert migration["mapping"] == {"false": "Disabled", "true": "AutoLong"}
-    assert info["verification"]["unit_tests"] >= 16
+    assert info["route_modes"][0]["initial_default"] is True
+    assert all(not x["initial_default"] for x in info["route_modes"][1:])
+    behavior = info["behavior"]
+    assert behavior["initial_mode"] == "Ramp"
+    assert behavior["changes_only_on_tab"] is True
+    assert behavior["automatic_length_based_switching"] is False
+    assert behavior["automatic_height_based_switching"] is False
+    assert behavior["remember_tab_selection"] is True
+    assert behavior["apply_to_next_drag"] is True
+    assert behavior["persist_across_game_restart"] is True
+    assert info["controls"][0]["default_key"] == "Tab"
+    assert info["controls"][0]["updates_config_key"] == "General.RememberedMode"
+    assert info["verification"]["unit_tests"] >= 13
     assert info["verification"]["live_game_tested"] is False
-    assert "horizontal" in info["description"].lower()
-    assert "先水平" in info["description_zh_cn"]
+    assert "no automatic length- or height-based switching" in info["description_en"].lower()
+    assert "不会根据长度或高度自动切换" in info["description_zh_cn"]
+    assert "rememberedmode" in info["long_description_zh_cn"].lower()
     for doc in REQUIRED_DOCS:
         source = ROOT / "assets/icon.png" if doc == "icon.png" else ROOT / doc
         assert source.is_file(), f"Missing {source}"
@@ -83,7 +89,7 @@ def validate_metadata(version: str) -> tuple[dict, dict]:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="3.0.0")
+    parser.add_argument("--version", default="3.1.0")
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--framework", default="net472")
     args = parser.parse_args()
