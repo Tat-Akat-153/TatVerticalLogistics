@@ -4,7 +4,7 @@
 
 A focused **BepInEx 5** conveyor-routing mod for **Dyson Sphere Program**.
 
-Author: **Tat-Akat-153** · Version: **2.0.0** · License: MIT
+Author: **Tat-Akat-153** · Version: **2.0.1** · License: MIT
 
 ## What it does
 
@@ -57,7 +57,7 @@ Install **TatVerticalLogistics** with a Thunderstore-compatible manager. Its onl
 3. Start the game and look for this in `BepInEx/LogOutput.log`:
 
    ```text
-   Tat Vertical Logistics 2.0.0 loaded.
+   Tat Vertical Logistics 2.0.1 loaded.
    ```
 
 **LDBTool, CommonAPI and DSPModSave are not required.** Do not put the source ZIP, test assemblies, `.pdb` files or NuGet caches into the plugins directory.

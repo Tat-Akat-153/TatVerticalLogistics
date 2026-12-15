@@ -10,8 +10,8 @@ class Program {
   var attr = plugin.CustomAttributes.Single(a => a.AttributeType.Name == "BepInPlugin");
   Console.WriteLine("BepInPlugin: " + string.Join(", ", attr.ConstructorArguments.Select(a => a.Value)));
   Check((string)attr.ConstructorArguments[0].Value == "io.github.tat-akat-153.tatverticallogistics", "GUID");
-  Check((string)attr.ConstructorArguments[2].Value == "2.0.0", "version");
-  Check(asm.Name.Version.ToString() == "2.0.0.0", "assembly version");
+  Check((string)attr.ConstructorArguments[2].Value == "2.0.1", "version");
+  Check(asm.Name.Version.ToString() == "2.0.1.0", "assembly version");
   Check(!asm.MainModule.Types.Any(t => t.FullName.Contains("LoadBank") || t.FullName.Contains("PowerRegistry")), "old content removed");
   var targets = new (string type,string method,string patch)[] {
    ("BuildTool_Path","DeterminePreviews","VerticalBeltPreviewPatch"),

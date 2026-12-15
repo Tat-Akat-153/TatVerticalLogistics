@@ -15,10 +15,20 @@ namespace TatVerticalLogistics
         private static int lastStage = -1;
         private static int lastStartObject;
         private static bool lastNativeValue;
+        private static bool originalNativeValue;
+        private static bool hasOriginalNativeValue;
         private static BuildTool_Path currentTool;
+
+        private static void RestoreNativeValue()
+        {
+            if (!ownsNativeTrue || ManualOverride || currentTool == null) return;
+            try { currentTool.forceVertical = originalNativeValue; }
+            catch { /* Tool may already have been destroyed. */ }
+        }
 
         internal static void ResetTool()
         {
+            RestoreNativeValue();
             InDetermine = false;
             Automatic = false;
             ManualOverride = false;
@@ -28,16 +38,16 @@ namespace TatVerticalLogistics
             lastNativeValue = false;
             currentTool = null;
             ownsNativeTrue = false;
+            hasOriginalNativeValue = false;
         }
 
         internal static void FeatureToggled(bool enabled)
         {
-            if (!enabled && ownsNativeTrue && !ManualOverride && currentTool != null)
+            if (!enabled)
             {
-                try { currentTool.forceVertical = false; }
-                catch { /* Tool may already have been destroyed. */ }
+                RestoreNativeValue();
+                ownsNativeTrue = false;
             }
-            if (!enabled) ownsNativeTrue = false;
             ManualOverride = false;
             observed = false;
             lastStage = -1;
@@ -78,9 +88,14 @@ namespace TatVerticalLogistics
 
             if (Automatic)
             {
-                // Only engage the default. When the feature is disabled, the technology is
-                // locked, or the player took manual control, leave the native field untouched.
-                // For a flat route the sampler suppresses only this call's boolean argument.
+                // Remember the pre-mod value once per tool session so closing the tool or
+                // disabling the feature cannot leave a mod-written true behind. If the player
+                // presses Tab, ManualOverride makes restoration intentionally stop.
+                if (!hasOriginalNativeValue)
+                {
+                    originalNativeValue = tool.forceVertical;
+                    hasOriginalNativeValue = true;
+                }
                 tool.forceVertical = true;
                 ownsNativeTrue = true;
             }

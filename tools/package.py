@@ -65,7 +65,7 @@ def validate_metadata(version: str) -> tuple[dict, dict]:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="2.0.0")
+    parser.add_argument("--version", default="2.0.1")
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--framework", default="net472")
     args = parser.parse_args()

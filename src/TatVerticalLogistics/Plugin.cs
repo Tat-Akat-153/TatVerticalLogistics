@@ -9,7 +9,7 @@ namespace TatVerticalLogistics
     {
         public const string Guid = "io.github.tat-akat-153.tatverticallogistics";
         public const string Name = "Tat Vertical Logistics";
-        public const string Version = "2.0.0";
+        public const string Version = "2.0.1";
 
         internal static new ModConfig Config;
         private static bool compatibilityWarned;

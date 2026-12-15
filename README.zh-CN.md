@@ -4,7 +4,7 @@
 
 戴森球计划 **BepInEx 5** 传送带垂直优先模组。
 
-作者：**Tat-Akat-153** · 当前版本：**2.0.0** · 许可：MIT
+作者：**Tat-Akat-153** · 当前版本：**2.0.1** · 许可：MIT
 
 ## 这个模组做什么
 
@@ -57,7 +57,7 @@
 3. 启动游戏，在 `BepInEx/LogOutput.log` 中确认：
 
    ```text
-   Tat Vertical Logistics 2.0.0 loaded.
+   Tat Vertical Logistics 2.0.1 loaded.
    ```
 
 无需安装 LDBTool、CommonAPI、DSPModSave。不要把源码 ZIP、测试 DLL、`.pdb` 或 NuGet 缓存放进插件目录。
@@ -101,7 +101,7 @@ BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg
 dotnet restore TatVerticalLogistics.sln
 dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release
 dotnet test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore
-python3 tools/package.py --version 2.0.0
+python3 tools/package.py --version 2.0.1
 ```
 
 指定本机游戏：

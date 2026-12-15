@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "TatVerticalLogistics",
   "display_name": "Tat Vertical Logistics - Vertical First Belts",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "title": "Tat Vertical Logistics",
   "subtitle": "Vertical-first conveyor routing for Dyson Sphere Program",
   "author": "Tat-Akat-153",

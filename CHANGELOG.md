@@ -3,6 +3,17 @@
 All notable changes to Tat Vertical Logistics are documented here.
 本项目遵循语义化版本。
 
+## [2.0.1] - 2026-12-15
+
+### Fixed / 修复
+
+- Restore the pre-mod native `forceVertical` value when the belt tool closes or automatic routing is disabled, unless the player manually pressed Tab during the current drag. This prevents a mod-written toggle state from lingering outside an automatic session.
+- Clarify that Tab manual ownership lasts for the current path segment; new segments and continuous-build chains re-arm the configured default.
+
+### Verification / 验证
+
+- Release builds, five policy tests, offline Harmony binding checks, metadata validation and published ZIP checksum verification pass. Live game testing remains unavailable in the build environment.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed / 变更

@@ -1,6 +1,10 @@
-# Tat Vertical Logistics 2.0.0
+# Tat Vertical Logistics 2.0.1
 
 垂直优先传送带 / Vertical-first conveyor routing for Dyson Sphere Program.
+
+**2.0.1 修复：** 关闭传送带工具或禁用自动默认时，恢复模组介入前的原版模式；玩家已按 Tab 手动选择的模式保留。
+
+**2.0.1 fix:** Restore the pre-mod native toggle when the belt tool closes or automatic mode is disabled, unless Tab manual control was used.
 
 ## 中文
 
