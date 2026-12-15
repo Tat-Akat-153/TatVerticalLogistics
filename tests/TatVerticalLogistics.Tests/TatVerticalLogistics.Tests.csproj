@@ -15,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\src\TatVerticalLogistics\BeltRoutingPolicy.cs" Link="BeltRoutingPolicy.cs" />
+    <Compile Include="..\..\src\TatVerticalLogistics\RouteGeometry.cs" Link="RouteGeometry.cs" />
   </ItemGroup>
 </Project>

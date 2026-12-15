@@ -5,11 +5,11 @@
     <Nullable>disable</Nullable>
     <AssemblyName>TatVerticalLogistics</AssemblyName>
     <RootNamespace>TatVerticalLogistics</RootNamespace>
-    <Version>2.0.1</Version>
-    <AssemblyVersion>2.0.1.0</AssemblyVersion>
-    <FileVersion>2.0.1.0</FileVersion>
-    <InformationalVersion>2.0.1</InformationalVersion>
-    <Description>Defaults unlocked Dyson Sphere Program belt drags to the native vertical-first routing mode: rise near the start, then run horizontally at the target height.</Description>
+    <Version>3.0.0</Version>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <InformationalVersion>3.0.0</InformationalVersion>
+    <Description>Three-mode Dyson Sphere Program belt routing after the slope unlock: ramp, vertical then horizontal, and horizontal then vertical, with automatic long-belt selection and Tab cycling.</Description>
     <Authors>Tat-Akat-153</Authors>
     <Company>Tat-Akat-153</Company>
     <Copyright>Copyright © 2026 Tat-Akat-153. MIT License.</Copyright>

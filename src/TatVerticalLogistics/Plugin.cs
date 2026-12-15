@@ -9,11 +9,12 @@ namespace TatVerticalLogistics
     {
         public const string Guid = "io.github.tat-akat-153.tatverticallogistics";
         public const string Name = "Tat Vertical Logistics";
-        public const string Version = "2.0.1";
+        public const string Version = "3.0.0";
 
         internal static new ModConfig Config;
         private static bool compatibilityWarned;
         private Harmony harmony;
+        private DefaultBeltRouteMode lastEnabledMode = DefaultBeltRouteMode.AutoLong;
 
         private void Awake()
         {
@@ -21,23 +22,26 @@ namespace TatVerticalLogistics
             Config = new ModConfig();
             Config.Bind(base.Config);
             Log.Verbose = Config.VerboseLogging.Value;
+            if (Config.AutomaticEnabled) lastEnabledMode = Config.DefaultMode.Value;
+
             Config.VerboseLogging.SettingChanged += OnVerboseLoggingChanged;
-            Config.VerticalFirst.SettingChanged += OnVerticalFirstChanged;
+            Config.DefaultMode.SettingChanged += OnDefaultModeChanged;
 
             harmony = new Harmony(Guid);
             try
             {
                 harmony.PatchAll(typeof(Plugin).Assembly);
                 Logger.LogInfo(Name + " " + Version +
-                               " loaded. Vertical-first=" + Config.VerticalFirst.Value +
+                               " loaded. DefaultMode=" + Config.DefaultMode.Value +
+                               ", LongBeltDistance=" + Config.LongBeltDistance.Value +
                                ", tech=" + BeltRoutingPolicy.SlopeLimitTechId);
             }
             catch (Exception ex)
             {
-                // Keep the game and the rest of BepInEx alive even after a game update changes
-                // one patched method. Failed patches are simply absent; no path replacement is
-                // installed unless its native entry point matched.
-                Logger.LogError("Some vertical-first belt patches could not be applied. " +
+                // Keep the game and the rest of BepInEx alive after a game update changes one
+                // patched method. Failed patches are absent; no geometry replacement is installed
+                // unless its native entry point matched.
+                Logger.LogError("Some belt routing patches could not be applied. " +
                                 "Vanilla belt construction remains available. " + ex);
             }
         }
@@ -46,12 +50,28 @@ namespace TatVerticalLogistics
         {
             try
             {
+                if (Config == null) return;
+
+                if (BeltRouteSession.HandleConfiguredCycleKey()) return;
+
                 if (Config.ToggleKey.Value.IsDown())
                 {
-                    Config.VerticalFirst.Value = !Config.VerticalFirst.Value;
-                    string text = Config.VerticalFirst.Value
-                        ? "垂直优先：开启 / Vertical-first belts: ON"
-                        : "垂直优先：关闭 / Vertical-first belts: OFF";
+                    if (Config.AutomaticEnabled)
+                    {
+                        lastEnabledMode = Config.DefaultMode.Value;
+                        Config.DefaultMode.Value = DefaultBeltRouteMode.Disabled;
+                    }
+                    else
+                    {
+                        Config.DefaultMode.Value = lastEnabledMode == DefaultBeltRouteMode.Disabled
+                            ? DefaultBeltRouteMode.AutoLong
+                            : lastEnabledMode;
+                    }
+
+                    bool enabled = Config.AutomaticEnabled;
+                    string text = enabled
+                        ? "自动传送带布线：" + Config.DefaultMode.Value + " / Automatic belt routing ON"
+                        : "自动传送带布线：关闭 / Automatic belt routing OFF";
                     Logger.LogInfo(text);
                     try { UIRealtimeTip.Popup(text, true, 0); }
                     catch { /* The log entry is the fallback notification. */ }
@@ -68,10 +88,10 @@ namespace TatVerticalLogistics
             Log.Verbose = Config.VerboseLogging.Value;
         }
 
-        private static void OnVerticalFirstChanged(object sender, EventArgs e)
+        private static void OnDefaultModeChanged(object sender, EventArgs e)
         {
-            BeltRouteSession.FeatureToggled(Config.VerticalFirst.Value);
-            Log.Info("Vertical-first routing default " + (Config.VerticalFirst.Value ? "enabled." : "disabled."));
+            BeltRouteSession.ConfigurationChanged();
+            Log.Info("Automatic belt routing default changed to " + Config.DefaultMode.Value + ".");
         }
 
         private void OnDestroy()
@@ -79,7 +99,8 @@ namespace TatVerticalLogistics
             try
             {
                 Config.VerboseLogging.SettingChanged -= OnVerboseLoggingChanged;
-                Config.VerticalFirst.SettingChanged -= OnVerticalFirstChanged;
+                Config.DefaultMode.SettingChanged -= OnDefaultModeChanged;
+                BeltRouteSession.ResetTool();
                 harmony?.UnpatchSelf();
             }
             catch { /* Unity teardown. */ }

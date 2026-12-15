@@ -2,32 +2,39 @@
 
 [English](README.md) · **简体中文**
 
-戴森球计划 **BepInEx 5** 传送带垂直优先模组。
+戴森球计划 **BepInEx 5** 传送带三模式布线模组。
 
-作者：**Tat-Akat-153** · 当前版本：**2.0.1** · 许可：MIT
+作者：**Tat-Akat-153** · 当前版本：**3.0.0** · 许可：MIT
 
 ## 这个模组做什么
 
-研究 **超级磁场发生器**（科技 **1711**，解锁“传送带坡度限制”）后，只要传送带起点和终点存在明显高度差，模组就默认使用游戏内置的垂直布线模式：
+研究 **超级磁场发生器**（科技 **1711**，解锁传送带坡度限制）后，有高度差的传送带可以在三种路径形态间选择：
 
-1. 在起点附近完成上升或下降；
-2. 到达目标高度后，再沿水平路径继续延伸；
-3. 而不是让整条长距离拖拽变成斜坡。
+| 模式 | 路径形态 |
+|---|---|
+| **斜坡 Ramp** | 游戏原版的长斜坡 |
+| **先升降，后水平** | 在起点附近上升/下降，到达目标高度后水平前进；即原版垂直优先 |
+| **先水平，后升降** | 先沿起点高度水平前进，接近终点时再上升/下降；本版本新增 |
 
-它不会自行拼接路径点，也不会关闭任何建造检查。最终能否建造，仍由原版的碰撞、端口连接、建造距离、材料、垂直建造高度等规则决定。
+默认 **AutoLong** 策略会按当前路径长度自动选择：
+
+- 短拖拽：**先升降，后水平**；
+- 达到 `LongBeltDistance`（默认 **24 米**）的长拖拽：**先水平，后升降**，避免长条带变成大斜坡；
+- 获得有效路径长度后，本次拖拽的选择固定，不会在阈值附近反复切换。
+
+也可以在配置中强制默认使用任意一种模式，或关闭自动接管。已经铺好的传送带不会被修改。
 
 ## 操作
 
 | 操作 | 效果 |
 |---|---|
-| 选择传送带并拖拽不同高度的端点 | 解锁后自动请求垂直优先 |
-| 建造拖拽中按 **Tab** | 本次拖拽由你手动切换垂直/斜坡模式，模组不再覆盖 |
-| **Ctrl + 左Alt + V** | 开关后续传送带预览的自动垂直优先 |
+| 传送带拖拽中按 **Tab** | 循环 **斜坡 → 先升降后水平 → 先水平后升降 → 斜坡**，并显示当前模式 |
+| **Ctrl + 左Alt + V** | 在配置的自动模式与“关闭”之间切换，只影响后续拖拽 |
 | **R** 及其他原版路径快捷键 | 保持原版行为 |
 
-开始新的一段拖拽、取消、关闭建造工具或完成当前连续建造后，会重新采用配置的默认值。已经铺好的传送带不会被修改。
-
-> 如果某个位置因端口方向、碰撞或高度限制无法垂直建造，游戏会照常显示原因。请调整落点或高度，或在本次拖拽中按 Tab 切回斜坡。模组不会强制生成无效建筑。
+- Tab 的手动选择在**本次拖拽剩余部分**有效；开始新一段拖拽、取消、完成连续建造段或关闭工具后恢复配置默认。
+- 可通过 `CycleRouteMode` 改设三态循环键。若改成非 Tab 键，原版 Tab 的垂直/斜坡切换仍可作为手动接管。
+- 如果某个位置因端口方向、碰撞、地形或高度限制无法建造，游戏会照常显示原因。请调整落点、路线或模式；模组不会强制生成无效建筑。
 
 ## 安装
 
@@ -57,10 +64,10 @@
 3. 启动游戏，在 `BepInEx/LogOutput.log` 中确认：
 
    ```text
-   Tat Vertical Logistics 2.0.1 loaded.
+   Tat Vertical Logistics 3.0.0 loaded.
    ```
 
-无需安装 LDBTool、CommonAPI、DSPModSave。不要把源码 ZIP、测试 DLL、`.pdb` 或 NuGet 缓存放进插件目录。
+无需 LDBTool、CommonAPI、DSPModSave。不要把源码 ZIP、测试 DLL、`.pdb` 或 NuGet 缓存放进插件目录。
 
 ## 配置
 
@@ -72,36 +79,45 @@ BepInEx/config/io.github.tat-akat-153.tatverticallogistics.cfg
 
 | 配置项 | 默认值 | 说明 |
 |---|---:|---|
-| `[General] VerticalFirstByDefault` | `true` | 是否启用自动垂直优先 |
-| `[General] MinimumHeightDifference` | `0.35` | 触发高度差阈值，单位米；范围 0.05–20 |
-| `[Controls] ToggleVerticalFirst` | `Ctrl+LeftAlt+V` | 开关自动默认的快捷键 |
+| `[General] DefaultMode` | `AutoLong` | `AutoLong`、`VerticalThenHorizontal`、`HorizontalThenVertical`、`Ramp`、`Disabled` |
+| `[General] LongBeltDistance` | `24` | AutoLong 切换为“先水平后升降”的长度阈值，单位米，范围 4–256 |
+| `[General] MinimumHeightDifference` | `0.35` | 自动接管的最小端点高度差，单位米，范围 0.05–20 |
+| `[Controls] ToggleAutomaticRouting` | `Ctrl+LeftAlt+V` | 开关后续拖拽的自动默认 |
+| `[Controls] CycleRouteMode` | `Tab` | 本次拖拽的三态循环键 |
 | `[Diagnostics] VerboseLogging` | `false` | 输出详细诊断日志 |
 
-## 兼容性
+**旧版升级：** `VerticalFirstByDefault = false` 会迁移为 `Disabled`，`true` 会迁移为 `AutoLong`；旧的 `ToggleVerticalFirst` 自定义快捷键会迁移到 `ToggleAutomaticRouting`，随后移除旧键。
 
-- 游戏：建议 **0.10.35.29659** 或更新；最低按引入垂直模式的 **0.10.30.23272** 设计。
-- 加载器：**BepInEx 5.4.17+**。
-- 构建参考：游戏 `0.10.35.29659`、BepInEx `5.4.21`、HarmonyX `2.10.2`。
-- 无自定义物品、建筑、配方、存档字段、网络同步或后台网络请求。
-- 只在 `BuildTool_Path.DeterminePreviews` 生成传送带预览期间管理原生模式；蓝图粘贴、物流塔连接和其他直接调用采样器的逻辑不在干预范围内。
-- 与修改同一路径方法的模组共存时，本模组只修改 `forceVertical` 状态，不使用 IL 转译器。仍建议遇到问题时附带日志和模组列表反馈。
-- **Nebula 联机尚未实机验证。** 本模组不发送自定义网络包；最终建造仍走原版流程。
+## 实现与兼容性
+
+- **先升降后水平**：直接使用游戏原生 `forceVertical` 求解器。
+- **先水平后升降**：反向调用同一个原版采样器，再将节点序列恢复为从起点到终点，交给原版预览和建造流程。
+- 不凭空生成整条路径，不跳过碰撞、端口、距离、材料、坡度或垂直高度检查；反向采样无效或异常时回退到普通正向原版调用。
+- 游戏参考版本：`0.10.35.29659`；最低按引入垂直模式的 `0.10.30.23272` 设计。
+- 加载器：**BepInEx 5.4.17+**；构建参考 BepInEx `5.4.21`、HarmonyX `2.10.2`。
+- 无自定义物品、建筑、配方、存档字段、网络同步、遥测或自动更新。
+- 只在 `BuildTool_Path` 的传送带预览期间生效；蓝图粘贴、物流塔连接和其他直接采样调用不在干预范围内。
+- 与修改同一路径方法的模组共存时，Tab 手动输入优先；仍建议反馈时附带日志和模组列表。
+- **Nebula 联机尚未实机验证。** 本模组不发送自定义网络包，最终建造仍走原版流程。
 
 ## 存档与卸载
 
 - 不修改已有传送带，不写入自定义存档数据。
 - 删除插件文件夹即可卸载；旧存档可继续使用。
-- 从 1.x 升级到 2.x 时，1.x 的额外负载设备属于另一项实验内容，2.0 已将其移除。若你的存档使用过该设备，请先阅读 [2.0 更新说明](CHANGELOG.md) 并备份存档；仅使用传送带功能的存档不受影响。
+- 从 1.x 升级到 2.x/3.x 时，1.x 的额外负载设备属于另一项已移除的实验内容。若存档使用过该设备，请先阅读 [更新说明](CHANGELOG.md) 并备份存档；仅使用传送带功能的存档不受影响。
 
 ## 从源码构建
 
-需要 .NET SDK 8.0+。仓库不分发游戏专有程序集；默认从 BepInEx NuGet 源获取公开参考库，也可用 `DSPGameDir` 指定本机游戏。
+需要 .NET SDK 8.0+。仓库不分发游戏专有程序集；默认从公开参考库获取，也可用 `DSPGameDir` 指定本机游戏。
 
 ```bash
 dotnet restore TatVerticalLogistics.sln
-dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release
+dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj -c Release --no-restore
 dotnet test tests/TatVerticalLogistics.Tests/TatVerticalLogistics.Tests.csproj -c Release --no-restore
-python3 tools/package.py --version 2.0.1
+dotnet run --project tools/PatchCheck/PatchCheck.csproj -c Release -- \
+  src/TatVerticalLogistics/bin/Release/netstandard2.1/TatVerticalLogistics.dll \
+  "$GAME_DLL" 3.0.0
+python3 tools/package.py --version 3.0.0
 ```
 
 指定本机游戏：
@@ -116,9 +132,9 @@ dotnet build src/TatVerticalLogistics/TatVerticalLogistics.csproj \
 
 ## 验证范围
 
-已进行：双目标框架编译、单元测试、Harmony 目标绑定检查、元数据/压缩包内容与 SHA-256 校验。
+已进行：`net472` 与 `netstandard2.1` 编译、16 项策略/几何测试、Harmony 目标与参数绑定检查、元数据/压缩包内容及 SHA-256 校验。
 
-当前构建环境没有运行中的戴森球计划，因此**尚未完成实机放置、所有端口形状、蓝图和 Nebula 的组合验证**。本模组复用原版垂直求解器与全部建造条件，但不同游戏版本和模组组合仍可能产生兼容问题。反馈时请附上 `BepInEx/LogOutput.log`、游戏版本和复现步骤。
+当前构建环境没有运行中的戴森球计划，因此**尚未完成实机放置、所有端口形状、复杂地形、连续建造链、蓝图和 Nebula 的组合验证**。不同游戏版本和模组组合仍可能产生兼容问题。反馈时请附上 `BepInEx/LogOutput.log`、游戏版本、模组列表和复现步骤。
 
 ## 链接
 
